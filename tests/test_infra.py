@@ -69,6 +69,22 @@ class TestServer(unittest.TestCase):
             self.get("/../AGENTS.md")
         self.assertIn(ctx.exception.code, (403, 404))  # 防止被代理的 502 误判为通过
 
+    def test_site_3d_resources_local(self):
+        """M11 中试基地页：three.js 走本地 vendor（断网可用），importmap 和各模块 import 的文件都能取到，模型和海报图都在。"""
+        import re
+        _, html = self.get("/app.html")
+        imports = json.loads(re.search(rb'<script type="importmap">(.*?)</script>', html, re.S).group(1))["imports"]
+        self.assertFalse([v for v in imports.values() if "//" in v], "importmap 不能指向网络地址")
+        self.assertEqual(self.get("/" + imports["three"].lstrip("./"))[0], 200)
+        addons = imports["three/addons/"].lstrip("./")
+        _, site3d = self.get("/site3d.js")
+        for spec in re.findall(rb'from "([^"]+)"', site3d):
+            spec = spec.decode()
+            path = imports[spec] if spec in imports else spec.replace("three/addons/", addons)
+            self.assertEqual(self.get("/" + path.lstrip("./"))[0], 200, spec)
+        for path in ("/assets/pilot-factory.glb", "/assets/site-poster.jpg", "/site.js", "/site.css"):
+            self.assertEqual(self.get(path)[0], 200, path)
+
 
 class TestReplay(unittest.TestCase):
     def setUp(self):

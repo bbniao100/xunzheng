@@ -19,6 +19,8 @@ python3 -m app.server      # 打开 http://127.0.0.1:8765
 python3 -m unittest -v     # 运行全部测试
 ```
 
+唯一的例外是"中试基地"三维页用到的 [three.js](https://threejs.org/)（MIT 许可，见 `web/vendor/three/LICENSE`），作为本地静态文件随仓库提供，不走 CDN，断网可用。
+
 本地运行时 AI 走回放：读取 `data/llm_cache/` 里录好的结果，不联网。数值、档位和评级由 `app/engine/` 里的规则计算，AI 只负责读取原文、编排查询和解释结果。评级规则见 [RULES.md](RULES.md)。
 
 ## 数据来源与边界

@@ -1,0 +1,64 @@
+/* 中试基地页（M11）：只在进入 #/site 时加载。配色、字体沿用 style.css 的变量。 */
+.site-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.site-tour { display: flex; flex-wrap: wrap; gap: 6px; }
+.site-tour button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.site-toolbar-gap { flex: 1; }
+
+.site-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.site-stage { position: relative; height: min(72vh, 680px); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: linear-gradient(180deg, #f3f5f4 0%, #dce4e5 100%); }
+.site3d, .site3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.site3d canvas { outline: none; cursor: grab; }
+.site3d canvas:active { cursor: grabbing; }
+.site3d-labels { position: absolute; inset: 0; pointer-events: none; }
+
+/* 工位标签：宋体标题 + DIN 编号，与其他页面同一套字体 */
+.site-label { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--c);
+  font: 600 15px/1.4 var(--serif); box-shadow: 0 1px 3px rgba(29, 42, 48, 0.12); cursor: pointer; white-space: nowrap; }
+.site-label b { font: 600 13px/1 var(--num); font-variant-numeric: tabular-nums; color: #fff; background: var(--c); border-radius: 4px; padding: 3px 5px; }
+.site-label:not(:has(b)) { padding-left: 10px; }
+.site-label:hover, .site-label.on { background: #fff; border-color: var(--c); }
+.site-label.on { box-shadow: 0 0 0 2px var(--c); }
+
+.site-phase { position: absolute; left: 16px; bottom: 16px; z-index: 2; background: var(--ink); color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 15px; }
+
+.site-loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; color: var(--muted); font-size: 15px; z-index: 3; }
+.site-bar { width: 280px; height: 6px; border-radius: 3px; background: #c9d3d2; overflow: hidden; }
+.site-bar i { display: block; height: 100%; width: 0; background: var(--cobalt); transition: width 0.2s; }
+.site-bar i.busy { width: 40%; }
+.site-loading.failed { place-content: stretch; display: block; }
+.site-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.site-fallback { position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0; background: rgba(255, 255, 255, 0.94); color: var(--ink); padding: 8px 12px; border-radius: 6px; border-left: 3px solid var(--amber); }
+
+.site-side { min-width: 0; }
+.site-side > h2 { font-size: 15px; color: var(--muted); font-family: var(--sans); font-weight: 600; margin: 0 0 6px; }
+.site-list { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.site-list li + li { border-top: 1px solid var(--line-soft); }
+.site-list a { display: grid; grid-template-columns: 10px 26px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.site-list a .meta { margin: 0; font-size: 13px; }
+.site-list a:hover { background: #f7f9f8; }
+.site-list li.on a { background: #eef2f1; font-weight: 600; }
+.site-list .num { color: var(--muted); font-size: 13px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+.site-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 14px 16px; }
+.site-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }
+.site-card-head h2 { font-size: 18px; }
+.site-ev { font-size: 13px; color: var(--muted); }
+.site-card .lead { font-size: 15px; margin: 0 0 10px; }
+.site-card h3 { margin: 12px 0 6px; }
+.site-card .kv { width: 100%; }
+.site-card .kv th { width: 7.5em; font-size: 13px; padding: 7px 8px 7px 0; }
+.site-card .kv td { font-size: 15px; padding: 7px 0; }
+.site-card .flag { font-size: 13px; padding: 6px 10px; }
+.site-card .empty-state { padding: 14px; }
+.site-card .empty-state p { font-size: 15px; }
+.site-links { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.site-legend td { padding: 6px 6px; border-bottom: 1px solid var(--line-soft); }
+.site-legend td:first-child { width: 18px; }
+
+@media (max-width: 1100px) {
+  .site-layout { grid-template-columns: 1fr; }
+  .site-stage { height: 56vh; }
+}

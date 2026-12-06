@@ -399,7 +399,8 @@ async function tabSheet(ps, res, sample) {
       ai ? h("p", { class: "meta" }, `${ai.label}：读取 ${ai.source}。AI 只抽取字段并给出原文位置，与人工摘录逐项比对；所有数字由规则引擎计算。`) : null,
       fieldTable),
     explainPanel(sheetRes.ai && sheetRes.ai.explain, "AI 解释：只有检测单时的结论", RESTRICTED_SHEET),
-    h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: tabHref("initial") }, "打开初评")));
+    h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: tabHref("initial") }, "打开初评"),
+      can("assessor", "reviewer") ? h("a", { class: "btn btn-line", href: "#/site/sample" }, "在中试基地中查看取样位置") : null));
 }
 
 // ---------- 2 初评 ----------
@@ -569,7 +570,8 @@ async function tabPilot(ps) {
   return h("div", {},
     panel("中试方案：系统给出的核实任务",
       h("p", { class: "lead" }, "任务按对结论的影响排序：先核实对碳区间和评级影响最大的一项。基地按这份清单做中试，再把实测结果回填。"),
-      plan),
+      plan,
+      h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: "#/site/press" }, "在中试基地中查看压滤工位"))),
     panel("中试结果回填",
       h("div", { class: "example-band" }, form.note || EXAMPLE_NOTE),
       h("table", { class: "pilot-form", style: "margin-top:12px" },

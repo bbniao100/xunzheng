@@ -6,6 +6,8 @@
 <title>循证·固废资源化评估平台</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
+<!-- 三维场景（中试基地页）用本地 three.js，不走 CDN；只在进入该页时由 site.js 动态加载 -->
+<script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="shell">
@@ -268,6 +270,7 @@
 <script src="views.js"></script>
 <script src="method.js"></script>
 <script src="sources.js"></script>
+<script src="site.js"></script>
 <script>startApp();</script>
 </body>
 </html>
