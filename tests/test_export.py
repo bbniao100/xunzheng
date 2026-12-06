@@ -31,7 +31,9 @@ class TestExportStatic(unittest.TestCase):
 
     def test_all_combos_exported(self):
         evals = [f for f in self.files if f.startswith("evaluate/")]
-        self.assertEqual(len(evals), 1 + 16)
+        self.assertEqual(len(evals), 1 + 24)   # M10：S1–S5 的子集 32 种去掉 S3、S5 同选的 8 种
+        self.assertIn(f"evaluate/{SID}__with_public__S4_PILOT_MEASURED+S5_NO_WASTE_HEAT.json", evals)
+        self.assertNotIn(f"evaluate/{SID}__with_public__S3_WASTE_HEAT_CONFIRMED+S5_NO_WASTE_HEAT.json", evals)
         self.assertIn(f"evaluate/{SID}__sheet_only__none.json", evals)
         self.assertIn(f"evaluate/{SID}__with_public__none.json", evals)
         self.assertIn(f"evaluate/{SID}__with_public__S2_BUYER_LHV_MIN+S4_PILOT_MEASURED.json", evals)
@@ -39,7 +41,7 @@ class TestExportStatic(unittest.TestCase):
             self.assertIn(f, self.files)
 
     def test_name_matches_web_static_path(self):
-        """文件名规则与 web/common.js 的 staticPath 一致（页面按 S1、S2、S3、S4 的固定顺序用 + 连接）。"""
+        """文件名规则与 web/common.js 的 staticPath 一致（页面按 S1–S5 的固定顺序用 + 连接）。"""
         js = (config.WEB / "common.js").read_text(encoding="utf-8")
         self.assertIn("static_api/evaluate/${body.sample_id}__${body.stage}__${sc}.json", js)
         self.assertIn('body.scenarios.join("+") : "none"', js)

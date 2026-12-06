@@ -1,4 +1,5 @@
-"""录制 / 核对 M3 的 LLM 回放缓存。覆盖页面和静态导出会用到的全部组合（只有检测单 + 调用公共资源数据 × 16 种情景组合，含 S4）。
+"""录制 / 核对 M3 的 LLM 回放缓存。覆盖页面和静态导出会用到的全部组合（pipeline.combos()：只有检测单 + 调用公共资源数据后 S1–S5 的合法组合）。
+敏感性组合（S2 或 S5 与 S4 同选、含 S5 的组合）不生成解释，不需要录制。
 
     LLM_MODE=record python3 scripts/record_llm.py --out data/runtime/recorded.json   # 联网录制（已录的直接复用）
     LLM_MODE=replay python3 scripts/record_llm.py --check data/runtime/recorded.json # 断网回放，与录制结果逐字节比对
@@ -9,7 +10,6 @@
 数据或提示词改动后缓存键会变，回放会报 ReplayMiss，重跑本脚本即可。
 """
 import argparse
-import itertools
 import json
 import shutil
 import sys
@@ -19,17 +19,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import ai, config, llm  # noqa: E402
-from app.pipeline import SCENARIOS, evaluate  # noqa: E402
+from app.pipeline import combos, evaluate  # noqa: E402
 
 TASKS = ("extract_sheet", "extract_eia", "plan_tools", "explain")
 SID = "FY-2023-03-17"
-
-
-def combos():
-    yield "sheet_only", []
-    for n in range(len(SCENARIOS) + 1):
-        for sc in itertools.combinations(SCENARIOS, n):
-            yield "with_public", list(sc)
 
 
 def name_of(stage, sc):
@@ -58,6 +51,8 @@ def prune(all_combos) -> None:
     used = set()
     for stage, sc in all_combos:
         for part in evaluate(SID, stage, sc)["ai"].values():
+            if part is None:   # 敏感性组合没有解释
+                continue
             used.add(f"{part['task']}/{part['cache_key']}.json")
     for t in TASKS:
         for p in (config.LLM_CACHE / t).glob("*.json"):

@@ -151,6 +151,9 @@ class TestCUJAct5Pilot(unittest.TestCase):
             cls.r1 = evaluate(SID, "with_public")
             cls.s4 = evaluate(SID, "with_public", ["S4_PILOT_MEASURED"])
             cls.s2s4 = evaluate(SID, "with_public", ["S2_BUYER_LHV_MIN", "S4_PILOT_MEASURED"])
+            cls.s4s5 = evaluate(SID, "with_public", ["S4_PILOT_MEASURED", "S5_NO_WASTE_HEAT"])
+            cls.s2s4s5 = evaluate(SID, "with_public", ["S2_BUYER_LHV_MIN", "S4_PILOT_MEASURED", "S5_NO_WASTE_HEAT"])
+            cls.s5 = evaluate(SID, "with_public", ["S5_NO_WASTE_HEAT"])
         finally:
             if ctx:
                 ctx.__exit__(None, None, None)
@@ -182,20 +185,59 @@ class TestCUJAct5Pilot(unittest.TestCase):
             with self.subTest(item=x["id"]):
                 self.assertIs(x.get("is_example"), True)
 
-    def test_5_s2_conflicts_with_s4(self):
+    # 终评后的敏感性分析（RULES.md 5.2，用户 12/6 决定，取代 5.1 中"S2 与 S4 冲突以 S4 为准"）
+    def test_5_s2_overrides_pilot_buyer(self):
         b2, b4 = route(self.s2s4, "B"), route(self.s4, "B")
-        for key in ("potential", "evidence_level", "gate", "carbon"):
-            self.assertEqual(b2[key], b4[key], key)
-        self.assertNotIn("B_PRIME_BLEND", codes(self.s2s4["suggestions"]))
-        self.assertTrue(any("S2 与 S4 冲突，已按中试实测处理" in n["message"] for n in self.s2s4["notices"]))
+        self.assertEqual(b2["gate"]["items"]["G2"]["status"], "不满足")
+        self.assertFalse(b2["gate"]["items"]["G2"]["feasible_step"])
+        self.assertEqual(b2["gate"]["result"], "不通过")
+        self.assertEqual(b2["potential"], "受限")
+        for x in b2["carbon"]["interval"]:
+            self.assertAlmostEqual(x, 0.100, delta=0.002)
+        self.assertIn("B_PRIME_BLEND", codes(self.s2s4["suggestions"]))
+        self.assertTrue(b2["is_scenario_prediction"])
+        self.assertEqual(b2["evidence_level"], b4["evidence_level"])
+        self.assertEqual(self.s2s4["report_status"], "终评，可签发")
+        self.assertTrue(any(n["message"].startswith("敏感性：假设换一个要求 10.5 MJ/kg 的买方，覆盖中试中的买方确认")
+                            for n in self.s2s4["notices"]))
         self.assertEqual(self.s4["notices"], [])
 
+    def test_5_s5_no_waste_heat_after_pilot(self):
+        b = route(self.s4s5, "B")
+        lo, hi = b["carbon"]["interval"]
+        self.assertAlmostEqual(lo, -0.027, delta=0.002)
+        self.assertAlmostEqual(hi, 0.046, delta=0.002)
+        self.assertEqual(b["carbon"]["value_class"], "不确定")
+        self.assertEqual(b["potential"], "条件性")
+        self.assertIsNone(b["carbon"]["annual_t"])
+        self.assertEqual(b["gate"]["items"]["G3"]["status"], "满足")
+        self.assertIsNone(b["carbon"]["fixed"]["heat_source"])
+        self.assertTrue(b["is_scenario_prediction"])
+        self.assertEqual(b["evidence_level"], route(self.s4, "B")["evidence_level"])
+        self.assertEqual(self.s4s5["report_status"], "终评，可签发")
+        self.assertTrue(any(n["message"].startswith("敏感性：假设余热不可用") for n in self.s4s5["notices"]))
+
+    def test_5_s2_s5_after_pilot_limited(self):
+        self.assertEqual(route(self.s2s4s5, "B")["potential"], "受限")
+
+    def test_5_s5_alone_runs(self):
+        b = route(self.s5, "B")
+        self.assertIsNotNone(b["carbon"]["interval"])
+        self.assertTrue(b["is_scenario_prediction"])
+        self.assertEqual(self.s5["report_status"], "初评")
+
+    def test_5_sensitivity_has_no_ai_explain(self):
+        for res in (self.s2s4, self.s4s5, self.s2s4s5):
+            with self.subTest(scenarios=res["scenarios"]):
+                self.assertIsNone(res["ai"]["explain"])
+        self.assertIsNotNone(self.s4["ai"]["explain"])
+
     def test_5_sources_and_no_money(self):
-        for v in self.s4["values"]:
+        for v in [v for r in (self.s4, self.s2s4, self.s4s5, self.s5) for v in r["values"]]:
             with self.subTest(value=v["id"]):
                 self.assertIn(v["source"]["category"], config.SOURCE_CATEGORIES)
                 self.assertTrue(v["source"]["ref"])
-        text = json.dumps([self.s4, self.s2s4], ensure_ascii=False)
+        text = json.dumps([self.s4, self.s2s4, self.s4s5, self.s2s4s5, self.s5], ensure_ascii=False)
         for word in ("元/吨", "万元", "价格为", "利润", "¥", "元/tCO2"):
             self.assertNotIn(word, text)
         self.assertIn("不是经核证的减排量", "".join(self.s4["disclaimers"]))

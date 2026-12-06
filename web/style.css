@@ -247,6 +247,10 @@ td.num, th.num { text-align: right; }
 .sens-opt .d { font-size: 13px; color: var(--muted); }
 .sens-opt:has(input:checked) { border-color: var(--amber); background: var(--amber-bg); }
 .sens-opt.locked { opacity: 0.55; cursor: not-allowed; }
+.sens-band { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; background: var(--amber-bg); border: 1px solid var(--amber); border-left-width: 4px; color: var(--amber-ink); padding: 10px 14px; border-radius: 6px; margin: 0 0 12px; }
+.sens-band b { font-size: 16px; }
+.sens-band span { font-size: 14px; color: var(--ink); }
+.sens-result .result { margin-top: 12px; }
 
 /* ---------- 中试方案与回填 ---------- */
 .task-plan td:first-child { font-family: var(--num); width: 2.5em; }

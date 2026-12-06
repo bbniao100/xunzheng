@@ -5,7 +5,6 @@ TestValidators 不调用 LLM，验证校验器会拒绝不合格的输出；Test
 缓存缺失时先运行：LLM_MODE=record python3 scripts/record_llm.py --clean
 """
 import io
-import itertools
 import json
 import re
 import shutil
@@ -15,7 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from app import ai, config, llm, tools
-from app.pipeline import SCENARIOS, _evaluate_core, evaluate, load_sample
+from app.pipeline import _evaluate_core, combos, evaluate, has_explain, load_sample
 from tests.test_cuj import _NoNetwork
 
 SID = "FY-2023-03-17"
@@ -57,10 +56,7 @@ def _nums(obj):
 
 
 def _combos():
-    yield "sheet_only", []
-    for n in range(len(SCENARIOS) + 1):
-        for sc in itertools.combinations(SCENARIOS, n):
-            yield "with_public", list(sc)
+    return combos()
 
 
 class TestValidators(unittest.TestCase):
@@ -302,8 +298,19 @@ class TestRecorded(unittest.TestCase):
         self.assertEqual([c["tool"] for c in self.r1["tool_calls"]], [s["tool"] for s in plan])
         self.assertNotIn("tool_plan", self.results[("sheet_only", ())]["ai"])
 
+    def test_explain_only_skipped_for_sensitivity(self):
+        """敏感性组合（S2 或 S5 与 S4 同选、含 S5）不生成解释；其余组合都有。"""
+        for (stage, sc), res in self.results.items():
+            with self.subTest(combo=(stage, sc)):
+                self.assertEqual(res["ai"]["explain"] is None, not has_explain(sc))
+        self.assertTrue(has_explain(["S2_BUYER_LHV_MIN", "S3_WASTE_HEAT_CONFIRMED"]))
+        self.assertTrue(has_explain(["S3_WASTE_HEAT_CONFIRMED", config.PILOT_SCENARIO]))
+
+    def _explained(self):
+        return {k: r for k, r in self.results.items() if r["ai"]["explain"] is not None}
+
     def test_explain_numbers_exist_in_result(self):
-        for key, res in self.results.items():
+        for key, res in self._explained().items():
             ex = res["ai"]["explain"]
             core = {k: v for k, v in res.items() if k != "ai"}
             allowed = set(_nums(core)) | set(_nums(ex["diff"]))
@@ -314,7 +321,7 @@ class TestRecorded(unittest.TestCase):
                         self.assertTrue(any(abs(n - a) < 1e-9 for a in allowed), t)
 
     def test_explain_keeps_first_task_and_ratings(self):
-        for key, res in self.results.items():
+        for key, res in self._explained().items():
             b = res["routes"][0]
             ex = res["ai"]["explain"]
             with self.subTest(combo=key):
@@ -330,7 +337,7 @@ class TestRecorded(unittest.TestCase):
 
     def test_explain_baseline_wording(self):
         """录好的解释：S1 起作用时写"假设接收方确认"；S4 时不写"找到""查到"，基准变化写"中试示例数据确认"。"""
-        for (stage, sc), res in self.results.items():
+        for (stage, sc), res in self._explained().items():
             ex = res["ai"]["explain"]
             texts = ai.explain_texts(ex)
             with self.subTest(combo=(stage, sc)):

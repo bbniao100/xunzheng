@@ -6,6 +6,8 @@ import unittest
 from app import config, tools
 from app.pipeline import SCENARIOS, _evaluate_core, evaluate
 
+S1_TO_S4 = [s for s in SCENARIOS if s != "S5_NO_WASTE_HEAT"]   # S3 与 S5 互斥，"全选"指 S1–S4
+
 SID = "FY-2023-03-17"
 
 
@@ -127,7 +129,7 @@ class TestEvaluateContract(unittest.TestCase):
         self.assertEqual(a, b)
 
     def test_evidence_ids_resolve(self):
-        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", list(SCENARIOS))):
+        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", S1_TO_S4)):
             res = evaluate(SID, stage, sc)
             ids = {e["id"] for e in res["evidence"]}
             refs = list(res["baseline"]["evidence_ids"]) + [i for f in res["flags"] for i in f["evidence_ids"]]
@@ -147,6 +149,25 @@ class TestEvaluateContract(unittest.TestCase):
         cat = lambda res: next(v for v in res["values"] if v["id"] == "carbon_lo")["source"]["category"]
         self.assertEqual(cat(evaluate(SID, "with_public", ["S2_BUYER_LHV_MIN"])), "假设")
         self.assertEqual(cat(evaluate(SID, "with_public", ["S3_WASTE_HEAT_CONFIRMED"])), "情景预测")
+
+    def test_s5_excludes_s3(self):
+        with self.assertRaisesRegex(ValueError, "不能同时选"):
+            _evaluate_core(SID, "with_public", ["S3_WASTE_HEAT_CONFIRMED", "S5_NO_WASTE_HEAT"])
+
+    def test_s5_restricts_heat_source_and_keeps_pilot_measurements(self):
+        """RULES.md 5.2：S5 时热源只取天然气、燃煤；与 S4 同选时保留中试实测的电耗、发电效率和被替代燃料。"""
+        cat = lambda res: next(v for v in res["values"] if v["id"] == "carbon_lo")["source"]["category"]
+        r = _evaluate_core(SID, "with_public", ["S4_PILOT_MEASURED", "S5_NO_WASTE_HEAT"])
+        b = r["routes"][0]
+        self.assertEqual(b["carbon"]["fixed"], {"heat_source": None, "displaced_fuel": "煤"})
+        self.assertEqual(cat(r), "情景预测")
+        self.assertIn("E-S5", {e["id"] for e in r["evidence"]})
+        self.assertNotIn("VERIFY_HEAT_SOURCE", {t["code"] for t in [b["first_task"], *b["next_tasks"]] if t})
+        vals = {v["id"] for v in r["values"]}
+        self.assertTrue({"pilot_drying_power", "pilot_eta_e"} <= vals)
+        alone = _evaluate_core(SID, "with_public", ["S5_NO_WASTE_HEAT"])
+        self.assertEqual(cat(alone), "情景预测")
+        self.assertEqual(alone["routes"][0]["gate"], _evaluate_core(SID, "with_public")["routes"][0]["gate"])
 
 
 
@@ -213,7 +234,7 @@ class TestM9(unittest.TestCase):
         self.assertEqual(fuel["target_list"][0], self.KILN)
 
     def test_value_sources_have_resolvable_evidence_ids(self):
-        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", list(SCENARIOS)),
+        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", S1_TO_S4),
                           ("with_public", ["S2_BUYER_LHV_MIN"]), ("with_public", ["S4_PILOT_MEASURED"])):
             r = _evaluate_core(SID, stage, sc)
             ids = {e["id"] for e in r["evidence"]}
@@ -226,7 +247,7 @@ class TestM9(unittest.TestCase):
 
     def test_wording_and_no_model_name(self):
         """给用户看的文字：说"公共资源数据"，不说"公共数据""公开数据""风险螺旋"；不出现具体模型或厂商名。"""
-        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", list(SCENARIOS)),
+        for stage, sc in (("sheet_only", []), ("with_public", []), ("with_public", S1_TO_S4),
                           ("with_public", ["S2_BUYER_LHV_MIN"]), ("with_public", ["S4_PILOT_MEASURED"])):
             r = evaluate(SID, stage, sc)
             texts = _user_texts(r)

@@ -28,12 +28,12 @@ def delta_e_point(m_in: float, hhv_dry: float, h_dry_pct: float, *, ef_grid: flo
     return displaced - heat - power - baseline_credit
 
 
-def delta_e_interval(sample: dict, params: dict, heat_source: str | None = None,
-                     displaced_fuel: str | None = None) -> tuple[float, float]:
+def delta_e_interval(sample: dict, params: dict, heat_source: str | list | None = None,
+                     displaced_fuel: str | list | None = None) -> tuple[float, float]:
     """对所有参数范围和未固定的选项做角点全组合，返回 (lo, hi)。
 
-    heat_source：None 表示未固定（余热、天然气、燃煤都取）；或其中之一。
-    displaced_fuel：None 表示未固定（煤、天然气都取）；或其中之一。
+    heat_source：None 表示未固定（余热、天然气、燃煤都取）；或其中之一；或其中几项的列表（S5 余热不可用：天然气、燃煤）。
+    displaced_fuel：None 表示未固定（煤、天然气都取）；或其中之一；或其中几项的列表。
     """
     return _interval(sample, params,
                      _options(params, "heat_source", heat_source),
@@ -70,7 +70,7 @@ def rank_unknowns(sample: dict, params: dict, unknowns: dict, fixed: dict | None
 
     unknowns: {"heat_source": [...可能取值], "displaced_fuel": [...]}
     对每一项，计算"固定为各取值时的区间宽度"的最大值（最坏情况），与当前宽度相比得出缩小量。
-    fixed: 已固定的选项，例如 {"heat_source": "余热"}；既不在 unknowns 也不在 fixed 中的项按全部选项计。
+    fixed: 已固定的选项，例如 {"heat_source": "余热"}（也可以是选项列表）；既不在 unknowns 也不在 fixed 中的项按全部选项计。
     """
     fixed = fixed or {}
 
@@ -112,13 +112,17 @@ def _corners(param: dict) -> list[float]:
     return [lo] if lo == hi else [lo, hi]
 
 
-def _options(params: dict, choice: str, fixed: str | None) -> list[str]:
+def _options(params: dict, choice: str, fixed: str | list | None) -> list[str]:
     options = params["choices"][choice]["options"]
     if fixed is None:
         return list(options)
-    if fixed not in options:
-        raise ValueError(f"{choice} 没有选项：{fixed}")
-    return [fixed]
+    allowed = [fixed] if isinstance(fixed, str) else list(fixed)
+    for o in allowed:
+        if o not in options:
+            raise ValueError(f"{choice} 没有选项：{o}")
+    if not allowed:
+        raise ValueError(f"{choice} 至少要有一个选项")
+    return allowed
 
 
 def _ef_corners(params: dict, choice: str, option: str) -> list[float]:

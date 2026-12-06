@@ -1,10 +1,14 @@
 // 项目详情：五个标签页（检测数据、初评、中试方案与回填、终评与碳核算、报告）、项目头和证据柱。
 // 页面只负责展示：数值、档位、任务、报告状态全部来自 /api/evaluate（没有后端时读 static_api/）。
 // 这里只有显示用的标签映射和格式化，以及演示会话状态（是否调用过公共资源数据、是否已回填、是否已签发），存在 sessionStorage。
-const SCN = { S1: "S1_BASELINE_CONFIRMED", S2: "S2_BUYER_LHV_MIN", S3: "S3_WASTE_HEAT_CONFIRMED", S4: "S4_PILOT_MEASURED" };
-const SCN_ORDER = [SCN.S1, SCN.S2, SCN.S3, SCN.S4];
-const SCN_LABEL = { [SCN.S1]: "S1 接收方确认现行规格", [SCN.S2]: "S2 买方热值要求", [SCN.S3]: "S3 余热接入确认", [SCN.S4]: "S4 中试实测回填" };
-const SENS = [[SCN.S2, "目标买方要求低位热值 ≥ 10.5 MJ/kg（示例）"], [SCN.S3, "热源确认为焚烧厂余热"]];
+const SCN = { S1: "S1_BASELINE_CONFIRMED", S2: "S2_BUYER_LHV_MIN", S3: "S3_WASTE_HEAT_CONFIRMED", S4: "S4_PILOT_MEASURED", S5: "S5_NO_WASTE_HEAT" };
+const SCN_ORDER = [SCN.S1, SCN.S2, SCN.S3, SCN.S4, SCN.S5];
+const SCN_LABEL = { [SCN.S1]: "S1 接收方确认现行规格", [SCN.S2]: "S2 买方热值要求", [SCN.S3]: "S3 余热接入确认", [SCN.S4]: "S4 中试实测回填", [SCN.S5]: "S5 余热不可用" };
+// 敏感性分析的选项（RULES.md 5.2）：中试回填前看 S2、S3；回填后 S3 已包含在中试里，改看 S2、S5
+const SENS_BEFORE = [[SCN.S2, "目标买方要求低位热值 ≥ 10.5 MJ/kg（示例）"], [SCN.S3, "热源确认为焚烧厂余热"]];
+const SENS_AFTER = [[SCN.S2, "换一个要求低位热值 ≥ 10.5 MJ/kg 的买方（示例）"], [SCN.S5, "余热不可用，干化改用天然气或燃煤"]];
+const sensOptions = (ps) => (ps.pilot ? SENS_AFTER : SENS_BEFORE);
+const activeSens = (ps) => sensOptions(ps).map(([id]) => id).filter((id) => ps.sens.includes(id));
 const TABS = [["sheet", "检测数据"], ["initial", "初评"], ["pilot", "中试方案与回填"], ["final", "终评与碳核算"], ["report", "报告"]];
 const STEPS = ["送检", "初评", "中试", "终评", "已签发"];
 const GATE_LABEL = { G1: "技术约束", G2: "出路", G3: "外部条件" };
@@ -200,13 +204,18 @@ function makeChange(kind, prev, res, drop) {
 const marker = (keys, kind) => (key) => (keys && keys.has(key) ? `chg chg-${kind}` : "");
 const changeMark = (kind) => (CHANGE && CHANGE.kind === kind ? marker(CHANGE.keys, kind) : marker(null));
 
+function changeList(kind, title, items) {
+  return h("section", { class: `changes chg-${kind}`, "aria-live": "polite" },
+    h("h3", {}, title),
+    items.length
+      ? h("table", {}, h("tbody", {}, items.map(([, label, a, b]) => h("tr", {},
+        h("td", {}, label), h("td", { class: "from" }, a ?? "—"), h("td", { "aria-hidden": "true" }, "→"), h("td", { class: "to" }, b ?? "—")))))
+      : h("p", { class: "meta" }, "评级和碳核算都没有变化。"));
+}
 function changesPanel(kind) {
   if (!CHANGE || CHANGE.kind !== kind || !CHANGE.items.length) return null;
   const title = kind === "public" ? "本次变化：调用公共资源数据后，这些结论变了" : "本次变化：录入中试结果后，这些结论变了";
-  return h("section", { class: `changes chg-${kind}`, "aria-live": "polite" },
-    h("h3", {}, title),
-    h("table", {}, h("tbody", {}, CHANGE.items.map(([, label, a, b]) => h("tr", {},
-      h("td", {}, label), h("td", { class: "from" }, a ?? "—"), h("td", { "aria-hidden": "true" }, "→"), h("td", { class: "to" }, b ?? "—"))))));
+  return changeList(kind, title, CHANGE.items);
 }
 
 // ---------- AI 处理结果（M3 的 ai 字段）：每处标处理轨道，不显示具体模型名 ----------
@@ -515,6 +524,7 @@ async function recordPilot(btn, why) {
     return;
   }
   ps.pilot = true;
+  ps.sens = []; // 回填后敏感性选项换成 S2、S5，从不勾选开始
   saveProj(ps);
   CHANGE = makeChange("pilot", prev, res, "中试实测");
   location.hash = tabHref("final");
@@ -602,32 +612,41 @@ function carbonDetail(res) {
 
 async function sensitivityPanel(ps, res) {
   if (ps.stage !== "with_public") return panel("敏感性分析", h("p", { class: "placeholder" }, "调用公共资源数据后可用。"));
-  const box = h("div", { class: "sens-opts" }, SENS.map(([id, note]) => h("label", { class: "sens-opt" },
-    h("input", { type: "checkbox", value: id, checked: ps.sens.includes(id) }),
+  const options = sensOptions(ps);
+  const active = activeSens(ps);
+  const box = h("div", { class: "sens-opts" }, options.map(([id, note]) => h("label", { class: "sens-opt" },
+    h("input", { type: "checkbox", value: id, checked: active.includes(id) }),
     h("span", { class: "n" }, SCN_LABEL[id]), h("span", { class: "d" }, note))));
   box.querySelectorAll("input").forEach((el) => el.addEventListener("change", () => {
     const cur = projState();
-    cur.sens = SENS.map(([id]) => id).filter((id) => box.querySelector(`input[value="${id}"]`).checked);
+    cur.sens = options.map(([id]) => id).filter((id) => box.querySelector(`input[value="${id}"]`).checked);
     saveProj(cur);
     rerender();
   }));
   let body;
-  if (!ps.sens.length) {
-    body = h("p", { class: "meta" }, "勾选一个或多个情景，看结论对这些条件有多敏感。结果标“情景预测”，不改变终评和报告。");
+  if (!active.length) {
+    body = h("p", { class: "meta" }, "勾选一个或多个情景，看结论对这些条件有多敏感。结果标“情景预测”，不改变" + (ps.pilot ? "终评和报告。" : "初评和报告。"));
   } else {
     try {
-      const sres = await evaluate("with_public", [...mainScenarios(ps), ...ps.sens]);
-      const base = ps.pilot ? "当前终评" : "当前初评";
-      body = h("div", {},
+      const sres = await evaluate("with_public", [...mainScenarios(ps), ...active]);
+      const base = ps.pilot ? "终评" : "初评";
+      const items = diffSummary(res, sres);
+      const mk = marker(new Set(items.map(([k]) => k)), "scenario");
+      const ex = sres.ai && sres.ai.explain;
+      body = h("div", { class: "sens-result" },
+        h("div", { class: "sens-band", role: "status" }, h("b", {}, `敏感性结果，不改变${base}和报告`),
+          h("span", {}, `所选情景：${active.map((id) => SCN_LABEL[id]).join("；")}。报告和评估单仍按${base}出具。`)),
         notices(sres).map((n) => h("div", { class: "notice" }, n)),
-        compareTable(res, sres, [base, "加上所选情景（情景预测）"], "scenario"),
-        sres.suggestions.filter((s) => s.is_scenario_prediction).map((s) => h("p", {}, tag("情景预测"), " ", s.text, targetNode(s))));
+        changeList("scenario", `本次变化：相对${base}，这些结论变了`, items),
+        sres.routes.map((r) => routeResult(sres, r, mk)),
+        sres.suggestions.filter((s) => s.is_scenario_prediction).map((s) => h("p", {}, tag("情景预测"), " ", s.text, targetNode(s))),
+        ex ? explainPanel(ex, "AI 解释：敏感性结果", RESTRICTED_SIM) : h("p", { class: "meta" }, "敏感性结果不生成 AI 解释。"));
     } catch (e) {
       body = h("div", { class: "notice error" }, "这个情景组合暂时算不出来：" + e.message);
     }
   }
-  return panel("敏感性分析", h("p", { class: "lead" }, ps.pilot
-    ? "终评以中试实测为准。下面看换一个买方、换一种热源时结论会怎么变。"
+  return h("section", { class: "panel no-print", id: "sens" }, h("h2", {}, "敏感性分析"), h("p", { class: "lead" }, ps.pilot
+    ? "终评以中试实测为准。下面看：换一个买方、余热不可用时，结论会怎么变。"
     : "还没有中试结果时，先看几个关键条件成立与否，结论会怎么变。"), box, body);
 }
 

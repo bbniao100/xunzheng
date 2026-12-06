@@ -3,7 +3,7 @@
     python3 -m app.export_static [--out web/static_api]
 
 文件名与 web/common.js 的 staticPath 一致：
-    evaluate/<样品>__<阶段>__<情景用+连接，没有情景写 none>.json   （情景按 pipeline.SCENARIOS 的固定顺序）
+    evaluate/<样品>__<阶段>__<情景用+连接，没有情景写 none>.json   （情景按 pipeline.SCENARIOS 的固定顺序 S1–S5）
     sources.json、params/carbon.json、samples/<样品>.json、pilot/<样品>.json
 evaluate 走 LLM 回放缓存（缓存缺失时报 ReplayMiss，不降级）。输出与时间无关，导出两次结果完全相同。
 
@@ -13,7 +13,6 @@ publish_llm_cache() 供 M7 生成公开发布目录时使用：复制回放缓�
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import shutil
 from pathlib import Path
@@ -25,11 +24,8 @@ PUBLIC_MODEL = "general-llm"
 
 
 def combos():
-    """只有检测单 1 种 + 调用公共资源数据后情景的全部子集 2^4 = 16 种。"""
-    yield "sheet_only", []
-    for n in range(len(pipeline.SCENARIOS) + 1):
-        for sc in itertools.combinations(pipeline.SCENARIOS, n):
-            yield "with_public", list(sc)
+    """只有检测单 1 种 + 调用公共资源数据后 S1–S5 的合法子集 24 种（2^5 = 32 去掉 S3、S5 同选的 8 种）。"""
+    return pipeline.combos()
 
 
 def evaluate_name(sample_id: str, stage: str, scenarios: list) -> str:

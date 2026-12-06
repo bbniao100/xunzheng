@@ -844,11 +844,12 @@ def explain(cur: dict, prev: dict | None = None) -> dict:
 
 # ---------------------------------------------------------------- 汇总
 
-def annotate(res: dict, prev: dict | None, sample: dict) -> dict:
-    """evaluate 结果的 ai 字段：AI 读取检测单（和环评）、工具编排、解释。"""
+def annotate(res: dict, prev: dict | None, sample: dict, with_explain: bool = True) -> dict:
+    """evaluate 结果的 ai 字段：AI 读取检测单（和环评）、工具编排、解释。
+    with_explain=False 时（敏感性组合，RULES.md 5.2）不生成解释，ai.explain 为 None。"""
     out = {"sheet": extract_sheet(sample)}
     if res["stage"] == "with_public":
         out["tool_plan"] = plan_tools(sample, sample["region"])
         out["eia"] = extract_eia()
-    out["explain"] = explain(res, prev)
+    out["explain"] = explain(res, prev) if with_explain else None
     return out

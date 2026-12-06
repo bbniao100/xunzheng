@@ -1,0 +1,1593 @@
+{
+ "run_id": "8a50fd9f3670",
+ "rule_version": "v0.2",
+ "sample_id": "FY-2023-03-17",
+ "stage": "with_public",
+ "scenarios": [
+  "S1_BASELINE_CONFIRMED",
+  "S4_PILOT_MEASURED",
+  "S5_NO_WASTE_HEAT"
+ ],
+ "report_status": "终评，可签发",
+ "notices": [
+  {
+   "code": "S1_BASELINE_CONFIRMED_WITH_PILOT",
+   "message": "中试实测已核实现状基准（包含 S1 的效果），S1 不再单独起作用。"
+  },
+  {
+   "code": "S5_NO_WASTE_HEAT_WITH_PILOT",
+   "message": "敏感性：假设余热不可用，覆盖中试中的余热确认，干化改用天然气或燃煤"
+  }
+ ],
+ "flags": [
+  {
+   "code": "LHV_WET_NEGATIVE",
+   "message": "湿基低位热值为负（检测单 -72.91 J/g；按公式估算约 -112 J/g）：直接燃烧不放热",
+   "evidence_ids": [
+    "E-SHEET"
+   ]
+  },
+  {
+   "code": "ASH_HIGH",
+   "message": "灰分 60.42%（≥ 50%）：燃料价值被稀释",
+   "evidence_ids": [
+    "E-SHEET"
+   ]
+  },
+  {
+   "code": "PH_NEAR_CORROSIVE",
+   "message": "pH 12.26，接近危废腐蚀性鉴别限值 12.5（限值待核实）；疑似加碱调理",
+   "evidence_ids": [
+    "E-SHEET"
+   ]
+  }
+ ],
+ "baseline": {
+  "route_id": "A",
+  "name": "压滤到 55%，送光大富阳焚烧厂掺烧",
+  "receiver": "光大环境能源（杭州富阳）有限公司",
+  "evidence_ids": [
+   "E-EIA_RECEIVE_PATH",
+   "E-EIA_RECEIVE_MOISTURE",
+   "E-PILOT-baseline"
+  ],
+  "evidence_kind": "现行匹配"
+ },
+ "routes": [
+  {
+   "id": "B",
+   "name": "压滤到 55%，热干化到 10%，作燃料外售",
+   "gate": {
+    "result": "通过",
+    "items": {
+     "G1": {
+      "status": "满足",
+      "feasible_step": false,
+      "reason": "中试实测（示例）：委托有资质机构鉴别，结论为不属于危险废物"
+     },
+     "G2": {
+      "status": "满足",
+      "feasible_step": false,
+      "reason": "中试实测（示例）：山亚南方水泥确认，可按替代燃料接收（水泥窑协同）"
+     },
+     "G3": {
+      "status": "满足",
+      "feasible_step": false,
+      "reason": "敏感性：假设余热不可用，干化改用天然气或燃煤；燃料热源总可获得"
+     }
+    },
+    "evidence_kinds": {
+     "baseline": "现行匹配",
+     "G1": "现行匹配",
+     "G2": "现行匹配",
+     "G3": "现行匹配"
+    }
+   },
+   "carbon": {
+    "interval": [
+     -0.027,
+     0.0458
+    ],
+    "unit": "tCO2e/t湿泥",
+    "value_class": "不确定",
+    "annual_t": null,
+    "channels": [
+     "控排企业燃料替代",
+     "绿色金融披露",
+     "CCER：暂无适用方法学"
+    ],
+    "channel_evidence_ids": {
+     "控排企业燃料替代": [
+      "E-ETS"
+     ]
+    },
+    "fixed": {
+     "heat_source": null,
+     "displaced_fuel": "煤"
+    },
+    "note": null
+   },
+   "potential": "条件性",
+   "evidence_level": "充分",
+   "is_scenario_prediction": true,
+   "first_task": null,
+   "next_tasks": []
+  }
+ ],
+ "suggestions": [
+  {
+   "code": "CHECK_CONDITIONING",
+   "text": "高 pH、高灰分同时出现，提示可能投加了石灰类调理剂：建议核查调理工艺",
+   "is_scenario_prediction": false
+  },
+  {
+   "code": "EXPLORE_BUILDING_MATERIAL",
+   "text": "灰分高对燃料不利、对建材有利：富阳有水泥窑企业杭州山亚南方水泥有限公司（公共资源数据推断），值得探索水泥窑协同处置（路线 C，本次不计算）。需先核实灰分成分（CaO、SiO2、Al2O3、Fe2O3 能否作熟料原料）；检测单氯含量 0.04%（水泥窑对氯敏感，需一并核实）",
+   "target": "杭州山亚南方水泥有限公司",
+   "target_list": [
+    "杭州山亚南方水泥有限公司"
+   ],
+   "target_count": 1,
+   "is_scenario_prediction": false,
+   "evidence_ids": [
+    "E-FUEL"
+   ]
+  }
+ ],
+ "disclaimers": [
+  "碳减排量为按公开方法估算的核算值，不是经核证的减排量，不能直接用于交易。",
+  "本评估不含价格，不替代检测结论和商业报价。"
+ ],
+ "values": [
+  {
+   "id": "moisture_pct",
+   "label": "含水率",
+   "value": 70.24,
+   "unit": "%",
+   "source": {
+    "category": "检测单实测",
+    "ref": "苏州市华测检测技术有限公司 2023-03-17 检测；富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）表4.2-5，PDF第143页",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "ash_pct",
+   "label": "灰分",
+   "value": 60.42,
+   "unit": "%",
+   "source": {
+    "category": "检测单实测",
+    "ref": "苏州市华测检测技术有限公司 2023-03-17 检测；富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）表4.2-5，PDF第143页",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "ph",
+   "label": "pH",
+   "value": 12.26,
+   "unit": "-",
+   "source": {
+    "category": "检测单实测",
+    "ref": "苏州市华测检测技术有限公司 2023-03-17 检测；富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）表4.2-5，PDF第143页",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "lhv_wet_est_MJkg",
+   "label": "原样低位热值（估算）",
+   "value": -0.1116,
+   "unit": "MJ/kg",
+   "source": {
+    "category": "检测单实测",
+    "ref": "由检测单干基高位热值、氢含量、含水率按 00 文档 3.2 式估算",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "dry_solids_kg",
+   "label": "干固",
+   "value": 297.6,
+   "unit": "kg/t湿泥",
+   "source": {
+    "category": "检测单实测",
+    "ref": "1 − 含水率",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "dewater_to_55_kg",
+   "label": "压滤到 55% 的脱水量",
+   "value": 338.6667,
+   "unit": "kg/t湿泥",
+   "source": {
+    "category": "公开文件",
+    "ref": "检测单 + 环评接收含水率 55%（PDF 第 146 页），按 00 文档 3.2 式计算",
+    "evidence_ids": [
+     "E-SHEET",
+     "E-EIA_RECEIVE_MOISTURE"
+    ]
+   }
+  },
+  {
+   "id": "product_55_kg",
+   "label": "压滤泥质量（55%）",
+   "value": 661.3333,
+   "unit": "kg/t湿泥",
+   "source": {
+    "category": "公开文件",
+    "ref": "检测单 + 环评接收含水率 55%（PDF 第 146 页），按 00 文档 3.2 式计算",
+    "evidence_ids": [
+     "E-SHEET",
+     "E-EIA_RECEIVE_MOISTURE"
+    ]
+   }
+  },
+  {
+   "id": "lhv_55_MJkg",
+   "label": "压滤泥低位热值（估算）",
+   "value": 1.009,
+   "unit": "MJ/kg",
+   "source": {
+    "category": "公开文件",
+    "ref": "检测单 + 环评接收含水率 55%（PDF 第 146 页），按 00 文档 3.2 式计算",
+    "evidence_ids": [
+     "E-SHEET",
+     "E-EIA_RECEIVE_MOISTURE"
+    ]
+   }
+  },
+  {
+   "id": "extra_evaporation_kg",
+   "label": "路线 B 热干化需再蒸发的水",
+   "value": 330.6667,
+   "unit": "kg/t湿泥",
+   "source": {
+    "category": "公开文件",
+    "ref": "检测单 + 环评接收含水率 55%（PDF 第 146 页），按 00 文档 3.2 式计算；路线 B 干化终点 10%",
+    "evidence_ids": [
+     "E-SHEET",
+     "E-EIA_RECEIVE_MOISTURE"
+    ]
+   }
+  },
+  {
+   "id": "product_10_kg",
+   "label": "路线 B 产品质量（10%）",
+   "value": 330.6667,
+   "unit": "kg/t湿泥",
+   "source": {
+    "category": "检测单实测",
+    "ref": "路线 B 定义：干化到 10%",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "lhv_10_MJkg",
+   "label": "路线 B 产品低位热值（估算）",
+   "value": 4.3181,
+   "unit": "MJ/kg",
+   "source": {
+    "category": "检测单实测",
+    "ref": "按 00 文档 3.2 式估算",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "product_heat_GJ",
+   "label": "路线 B 产品热量",
+   "value": 1.4278,
+   "unit": "GJ/t湿泥",
+   "source": {
+    "category": "检测单实测",
+    "ref": "产品质量 × 低位热值",
+    "evidence_ids": [
+     "E-SHEET"
+    ]
+   }
+  },
+  {
+   "id": "drying_heat_share_min",
+   "label": "干化需热占产品热量（理论下限 k=1）",
+   "value": 0.5234,
+   "unit": "-",
+   "source": {
+    "category": "公开文件",
+    "ref": "只计汽化潜热 2.26 GJ/t 水，效率 100%",
+    "evidence_ids": [
+     "E-SHEET",
+     "E-EIA_RECEIVE_MOISTURE"
+    ]
+   }
+  },
+  {
+   "id": "drying_heat_share_k",
+   "label": "干化需热占产品热量（k=1.8）",
+   "value": 0.9421,
+   "unit": "-",
+   "source": {
+    "category": "假设",
+    "ref": "1.8：日本松山实证；1.3：假设下限",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "pilot_drying_power",
+   "label": "干化电耗实测",
+   "value": 68,
+   "unit": "kWh/吨蒸发水",
+   "source": {
+    "category": "中试实测",
+    "ref": "中试实测（示例）；示例数据：用于演示回填流程，不是真实中试结果",
+    "evidence_ids": [
+     "E-PILOT-drying_power"
+    ]
+   },
+   "is_example": true
+  },
+  {
+   "id": "pilot_eta_e",
+   "label": "焚烧厂发电效率",
+   "value": 0.22,
+   "unit": "-",
+   "source": {
+    "category": "中试实测",
+    "ref": "光大富阳提供（示例）；示例数据：用于演示回填流程，不是真实中试结果",
+    "evidence_ids": [
+     "E-PILOT-eta_e"
+    ]
+   },
+   "is_example": true
+  },
+  {
+   "id": "carbon_lo",
+   "label": "碳减排区间下限（B 相对现状 A）",
+   "value": -0.027,
+   "unit": "tCO2e/t湿泥",
+   "source": {
+    "category": "情景预测",
+    "ref": "RULES.md 4.1 公式；干化电耗实测 68、焚烧厂发电效率 0.22取中试实测；被替代燃料取中试确认（煤）；热源按情景 S5（余热不可用）在天然气、燃煤中取，工况系数 k 按范围取；其余参数见 data/params/carbon.json。示例数据：用于演示回填流程，不是真实中试结果",
+    "evidence_ids": [
+     "E-EIA_RECEIVE_PATH",
+     "E-EIA_RECEIVE_MOISTURE",
+     "E-PILOT-baseline",
+     "E-PILOT-buyer",
+     "E-PILOT-drying_power",
+     "E-PILOT-eta_e",
+     "E-S5"
+    ]
+   },
+   "is_example": true
+  },
+  {
+   "id": "carbon_hi",
+   "label": "碳减排区间上限（B 相对现状 A）",
+   "value": 0.0458,
+   "unit": "tCO2e/t湿泥",
+   "source": {
+    "category": "情景预测",
+    "ref": "RULES.md 4.1 公式；干化电耗实测 68、焚烧厂发电效率 0.22取中试实测；被替代燃料取中试确认（煤）；热源按情景 S5（余热不可用）在天然气、燃煤中取，工况系数 k 按范围取；其余参数见 data/params/carbon.json。示例数据：用于演示回填流程，不是真实中试结果",
+    "evidence_ids": [
+     "E-EIA_RECEIVE_PATH",
+     "E-EIA_RECEIVE_MOISTURE",
+     "E-PILOT-baseline",
+     "E-PILOT-buyer",
+     "E-PILOT-drying_power",
+     "E-PILOT-eta_e",
+     "E-S5"
+    ]
+   },
+   "is_example": true
+  }
+ ],
+ "evidence": [
+  {
+   "id": "E-SHEET",
+   "category": "检测单实测",
+   "ref": "苏州市华测检测技术有限公司 2023-03-17 检测；富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）表4.2-5，PDF第143页",
+   "quote": "含水率 70.24%，灰分 60.42%，pH 12.26，干基高位热值 6.172 MJ/kg，湿基低位热值 -72.91 kJ/kg。原表元素含量未注明干基或湿基，按干基处理并在页面标注"
+  },
+  {
+   "id": "E-PILOT-baseline",
+   "category": "中试实测",
+   "ref": "现状基准核实：光大富阳确认（示例）",
+   "quote": "光大富阳确认现行接收规格 55%、有余量",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-PILOT-hazard",
+   "category": "中试实测",
+   "ref": "危废腐蚀性鉴别：资质机构鉴别报告（示例）",
+   "quote": "委托有资质机构鉴别，结论为不属于危险废物",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-PILOT-waste_heat",
+   "category": "中试实测",
+   "ref": "余热接入试验：中试试运行记录（示例）",
+   "quote": "光大富阳的余热可供干化，试运行稳定",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-PILOT-buyer",
+   "category": "中试实测",
+   "ref": "买方接收确认：山亚南方水泥确认（示例）",
+   "quote": "山亚南方水泥确认，可按替代燃料接收（水泥窑协同）",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-PILOT-drying_power",
+   "category": "中试实测",
+   "ref": "干化电耗实测：中试实测（示例）",
+   "quote": "68 kWh/吨蒸发水",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-PILOT-eta_e",
+   "category": "中试实测",
+   "ref": "焚烧厂发电效率：光大富阳提供（示例）",
+   "quote": "0.22",
+   "note": "示例数据：用于演示回填流程，不是真实中试结果",
+   "is_example": true
+  },
+  {
+   "id": "E-EIA_RECEIVE_PATH",
+   "category": "公开文件",
+   "ref": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06），PDF 第 139 页",
+   "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后，再由当地相关主管部门协调收运运输到厂区。"
+  },
+  {
+   "id": "E-EIA_RECEIVE_MOISTURE",
+   "category": "公开文件",
+   "ref": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06），PDF 第 146 页",
+   "quote": "由污水处理厂经过板框压滤设备脱水后含水率为 55%后，再由相关主管部门协调收运到本项目厂区，本项目厂区内不设专门污泥干化装置。"
+  },
+  {
+   "id": "E-EIA_INCONSISTENT_60",
+   "category": "公开文件",
+   "ref": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06），PDF 第 143 页",
+   "quote": "采用“离心浓缩脱水一体机+污泥料仓暂存+外运处置”工艺，脱水后（含水率小于 60%）"
+  },
+  {
+   "id": "E-EIA_INCONSISTENT_IW_LHV",
+   "category": "公开文件",
+   "ref": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06），PDF 第 139 页",
+   "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+   "note": "表 4.2-4（第 138 页）为干基高位 19520、湿基高位 15010、湿基低位 13320 KJ/kg，正文值与三者都对不上，未注明口径；评估采用湿基低位 13.32 MJ/kg"
+  },
+  {
+   "id": "E-S5",
+   "category": "情景预测",
+   "ref": "情景 S5：余热不可用",
+   "quote": "余热不可用，干化改用天然气或燃煤"
+  },
+  {
+   "id": "E-ETS",
+   "category": "公共数据推断",
+   "ref": "重点排污单位污染源基本信息（S330000TAB0220210818000035）；纳入排污许可证重点管理工业企业排污许可信息（S330000TAB0220200117000004）；特种设备使用登记证（杭州）（VRNVB/20210925142420922300）",
+   "quote": "杭州山亚南方水泥有限公司：水泥（国民经济行业 C + 排污许可行业 301 → C301（与 C3011 水泥制造同组），企业名称含“水泥”），2025 年 SO2 100.0 吨、NOx 818.4 吨（许可量口径，非实测排放）；杭州保利电梯导轨制造有限公司：钢铁（国民经济行业 C + 排污许可行业 312 → C312，属于 C312 炼铁、炼钢（粗钢生产）），2025 年 SO2 13.13 吨、NOx 52.5 吨（许可量口径，非实测排放）。按行业代码推断属于覆盖行业；是否列入重点排放单位名单（年排放 2.6 万 tCO2e 以上）未核实"
+  },
+  {
+   "id": "E-HEAT",
+   "category": "模拟数据",
+   "ref": "生活垃圾焚烧厂基础信息（S330000TAB0220181029000207）+ 浙江省生活垃圾焚烧厂运行信息（S330000TAB0220181029000208）",
+   "quote": "候选余热源：光大环境能源（杭州富阳）有限公司（余热锅炉蒸汽，可供量未知，需向焚烧厂核实）"
+  },
+  {
+   "id": "E-HEAT-KILN",
+   "category": "公共数据推断",
+   "ref": "特种设备使用登记证（杭州）（VRNVB/20210925142420922300）",
+   "quote": "杭州山亚南方水泥有限公司登记水泥窑余热锅炉 4 台（水泥窑余热蒸汽锅炉 2 台、AQC余热锅炉 1 台、SP余热锅炉 1 台）。余热锅炉通常用于自发电，可供外部干化的余量未核实"
+  },
+  {
+   "id": "E-FUEL",
+   "category": "公共数据推断",
+   "ref": "重点排污单位污染源基本信息（S330000TAB0220210818000035）；纳入排污许可证重点管理工业企业排污许可信息（S330000TAB0220200117000004）；特种设备使用登记证（杭州）（VRNVB/20210925142420922300）",
+   "quote": "找到 247 家候选燃料用户（有锅炉登记 241 家，有 SO2/NOx 许可量 17 家）；按行业代码推断属于全国碳市场覆盖行业的 2 家：杭州山亚南方水泥有限公司（水泥）、杭州保利电梯导轨制造有限公司（钢铁）。排放量为许可量口径，非实测排放；锅炉燃料类型和燃料规格未知"
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "查协同处置出路",
+   "args": {
+    "region": "富阳"
+   },
+   "dataset": "生活垃圾焚烧厂基础信息（S330000TAB0220181029000207）+ 浙江省生活垃圾焚烧厂运行信息（S330000TAB0220181029000208）；富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）",
+   "source_category": "公开文件",
+   "record_count": 1,
+   "result_summary": "找到 1 家接收市政污泥的焚烧厂：光大富阳；环评写明接收含水率 55%（2023 报批稿，第 146 页）",
+   "reason": "先查询公共资源数据中的协同处置出路，了解这批污泥现状基准的处置方式，回答问题1前半部分"
+  },
+  {
+   "tool": "查规模",
+   "args": {
+    "region": "富阳"
+   },
+   "dataset": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）",
+   "source_category": "公开文件",
+   "record_count": 2,
+   "result_summary": "区域市政污泥焚烧需求 50 吨/日（含水口径待核）；焚烧厂技改规划 150 吨/日（规划值，不是当前余量）",
+   "reason": "结合公共资源数据中的区域污泥量与焚烧需求，确认区域规模大小，回答问题1后半部分"
+  },
+  {
+   "tool": "查余热源",
+   "args": {
+    "region": "富阳"
+   },
+   "dataset": "生活垃圾焚烧厂基础信息（S330000TAB0220181029000207）+ 浙江省生活垃圾焚烧厂运行信息（S330000TAB0220181029000208）；特种设备使用登记证（杭州）（VRNVB/20210925142420922300）",
+   "source_category": "模拟数据",
+   "record_count": 2,
+   "result_summary": "找到 2 个候选余热源：光大富阳（模拟数据，可供量未确认）、山亚南方水泥（水泥窑余热锅炉 4 台，公共资源数据推断；余热锅炉通常用于自发电，可供外部干化的余量未核实）",
+   "reason": "查询公共资源数据中的余热源情况，判断路线B热干化是否有可用热源，回答问题2"
+  },
+  {
+   "tool": "查燃料用户",
+   "args": {
+    "region": "富阳"
+   },
+   "dataset": "重点排污单位污染源基本信息（S330000TAB0220210818000035）；纳入排污许可证重点管理工业企业排污许可信息（S330000TAB0220200117000004）；特种设备使用登记证（杭州）（VRNVB/20210925142420922300）",
+   "source_category": "公共数据推断",
+   "record_count": 247,
+   "result_summary": "找到 247 家候选燃料用户（有锅炉登记 241 家，有 SO2/NOx 许可量 17 家）；按行业代码推断属于全国碳市场覆盖行业的 2 家：杭州山亚南方水泥有限公司（水泥）、杭州保利电梯导轨制造有限公司（钢铁）。排放量为许可量口径，非实测排放；锅炉燃料类型和燃料规格未知",
+   "reason": "查询公共资源数据中的重点排污单位及锅炉登记信息，判断是否存在可接收污泥燃料的燃料用户，回答问题3"
+  }
+ ],
+ "ai": {
+  "sheet": {
+   "label": "AI 读取",
+   "task": "extract_sheet",
+   "model": "通用大模型",
+   "cache_key": "6ea72f30f6e4f3a3",
+   "source": "fy_eia_pages.txt 第 164–196 行（PDF 第 143 页，表 4.2-5）",
+   "meta": {
+    "entrusted_by": {
+     "value": "杭州富阳水务有限公司",
+     "line": 164,
+     "quote": "本次报告根据杭州富阳水务有限公司2023年3月17日委托苏州市华测检测技术有限"
+    },
+    "lab": {
+     "value": "苏州市华测检测技术有限公司",
+     "line": 164,
+     "quote": "本次报告根据杭州富阳水务有限公司2023年3月17日委托苏州市华测检测技术有限公司的检测结果，检测结果见表4.2-5。"
+    },
+    "date": {
+     "value": "2023年3月17日",
+     "line": 164,
+     "quote": "本次报告根据杭州富阳水务有限公司2023年3月17日委托苏州市华测检测技术有限"
+    }
+   },
+   "fields": [
+    {
+     "key": "fixed_carbon_pct",
+     "label": "固定碳",
+     "value": 0.58,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 169,
+     "quote": "固定碳 0.58 % "
+    },
+    {
+     "key": "volatile_pct",
+     "label": "挥发分",
+     "value": 11.2,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 170,
+     "quote": "挥发分 11.2 % "
+    },
+    {
+     "key": "S_pct",
+     "label": "全硫",
+     "value": 1.27,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 171,
+     "quote": "全硫 1.27 % "
+    },
+    {
+     "key": "hhv_dry",
+     "label": "干基高位热值",
+     "value": 6.172,
+     "unit": "MJ/kg",
+     "basis": "干基",
+     "heat_value_type": "高位",
+     "line": 173,
+     "quote": "干基高位热值 6.172 MJ/kg "
+    },
+    {
+     "key": "hhv_wet",
+     "label": "湿基高位热值",
+     "value": 1.837,
+     "unit": "MJ/kg",
+     "basis": "湿基",
+     "heat_value_type": "高位",
+     "line": 174,
+     "quote": "湿基高位热值 1.837 MJ/kg "
+    },
+    {
+     "key": "lhv_wet",
+     "label": "湿基低位热值",
+     "value": -72.91,
+     "unit": "KJ/kg",
+     "basis": "湿基",
+     "heat_value_type": "低位",
+     "line": 175,
+     "quote": "湿基低位热值 -72.91 KJ/kg "
+    },
+    {
+     "key": "ash_pct",
+     "label": "灰分",
+     "value": 60.42,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 176,
+     "quote": "灰分 60.42 % "
+    },
+    {
+     "key": "H_pct",
+     "label": "氢",
+     "value": 5.43,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 177,
+     "quote": "氢 5.43 % "
+    },
+    {
+     "key": "O_pct",
+     "label": "氧",
+     "value": 20.4,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 178,
+     "quote": "氧 20.4 % "
+    },
+    {
+     "key": "N_pct",
+     "label": "氮",
+     "value": 0.17,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 179,
+     "quote": "氮 0.17 % "
+    },
+    {
+     "key": "Cl_pct",
+     "label": "氯",
+     "value": 0.04,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 180,
+     "quote": "氯 0.04 % "
+    },
+    {
+     "key": "C_pct",
+     "label": "碳",
+     "value": 12.8,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 181,
+     "quote": "碳 12.8 % "
+    },
+    {
+     "key": "moisture_pct",
+     "label": "含水率",
+     "value": 70.24,
+     "unit": "%",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 182,
+     "quote": "含水率 70.24 % "
+    },
+    {
+     "key": "pH",
+     "label": "腐蚀性 pH值",
+     "value": 12.26,
+     "unit": "无量纲",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 183,
+     "quote": "腐蚀性 pH值 12.26 无量纲 "
+    },
+    {
+     "key": "leach_Hg",
+     "label": "汞",
+     "value": 0.00014,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 185,
+     "quote": "汞 0.00014 mg/L "
+    },
+    {
+     "key": "leach_Cr6",
+     "label": "六价铬",
+     "value": "ND",
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 186,
+     "quote": "六价铬 ND mg/L "
+    },
+    {
+     "key": "leach_Fe",
+     "label": "铁",
+     "value": 0.11,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 187,
+     "quote": "铁 0.11 mg/L "
+    },
+    {
+     "key": "leach_Cr",
+     "label": "铬",
+     "value": "ND",
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 188,
+     "quote": "铬 ND mg/L "
+    },
+    {
+     "key": "leach_Cu",
+     "label": "铜",
+     "value": 1.38,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 189,
+     "quote": "铜 1.38 mg/L "
+    },
+    {
+     "key": "leach_Pb",
+     "label": "铅",
+     "value": "ND",
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 190,
+     "quote": "铅 ND mg/L "
+    },
+    {
+     "key": "leach_Zn",
+     "label": "锌",
+     "value": 1.11,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 191,
+     "quote": "锌 1.11 mg/L "
+    },
+    {
+     "key": "leach_As",
+     "label": "砷",
+     "value": 0.00342,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 192,
+     "quote": "砷 0.00342 mg/L "
+    },
+    {
+     "key": "leach_Cd",
+     "label": "镉",
+     "value": "ND",
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 193,
+     "quote": "镉 ND mg/L "
+    },
+    {
+     "key": "leach_Ni",
+     "label": "镍",
+     "value": 0.22,
+     "unit": "mg/L",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 194,
+     "quote": "镍 0.22 mg/L "
+    },
+    {
+     "key": "F_gkg",
+     "label": "氟",
+     "value": 1.27,
+     "unit": "g/kg",
+     "basis": "未注明",
+     "heat_value_type": "不适用",
+     "line": 195,
+     "quote": "毒性物质含量 氟 1.27 g/kg "
+    }
+   ],
+   "comparison": [
+    {
+     "key": "fixed_carbon_pct",
+     "label": "固定碳",
+     "manual_value": 0.58,
+     "manual_unit": "%",
+     "ai_value": 0.58,
+     "ai_unit": "%",
+     "line": 169,
+     "status": "一致"
+    },
+    {
+     "key": "volatile_pct",
+     "label": "挥发分",
+     "manual_value": 11.2,
+     "manual_unit": "%",
+     "ai_value": 11.2,
+     "ai_unit": "%",
+     "line": 170,
+     "status": "一致"
+    },
+    {
+     "key": "S_pct",
+     "label": "全硫",
+     "manual_value": 1.27,
+     "manual_unit": "%",
+     "ai_value": 1.27,
+     "ai_unit": "%",
+     "line": 171,
+     "status": "一致"
+    },
+    {
+     "key": "hhv_dry",
+     "label": "干基高位热值",
+     "manual_value": 6.172,
+     "manual_unit": "MJ/kg",
+     "ai_value": 6.172,
+     "ai_unit": "MJ/kg",
+     "line": 173,
+     "status": "一致"
+    },
+    {
+     "key": "hhv_wet",
+     "label": "湿基高位热值",
+     "manual_value": 1.837,
+     "manual_unit": "MJ/kg",
+     "ai_value": 1.837,
+     "ai_unit": "MJ/kg",
+     "line": 174,
+     "status": "一致"
+    },
+    {
+     "key": "lhv_wet",
+     "label": "湿基低位热值",
+     "manual_value": -72.91,
+     "manual_unit": "kJ/kg",
+     "ai_value": -72.91,
+     "ai_unit": "KJ/kg",
+     "line": 175,
+     "status": "一致"
+    },
+    {
+     "key": "ash_pct",
+     "label": "灰分",
+     "manual_value": 60.42,
+     "manual_unit": "%",
+     "ai_value": 60.42,
+     "ai_unit": "%",
+     "line": 176,
+     "status": "一致"
+    },
+    {
+     "key": "H_pct",
+     "label": "氢",
+     "manual_value": 5.43,
+     "manual_unit": "%",
+     "ai_value": 5.43,
+     "ai_unit": "%",
+     "line": 177,
+     "status": "一致"
+    },
+    {
+     "key": "O_pct",
+     "label": "氧",
+     "manual_value": 20.4,
+     "manual_unit": "%",
+     "ai_value": 20.4,
+     "ai_unit": "%",
+     "line": 178,
+     "status": "一致"
+    },
+    {
+     "key": "N_pct",
+     "label": "氮",
+     "manual_value": 0.17,
+     "manual_unit": "%",
+     "ai_value": 0.17,
+     "ai_unit": "%",
+     "line": 179,
+     "status": "一致"
+    },
+    {
+     "key": "Cl_pct",
+     "label": "氯",
+     "manual_value": 0.04,
+     "manual_unit": "%",
+     "ai_value": 0.04,
+     "ai_unit": "%",
+     "line": 180,
+     "status": "一致"
+    },
+    {
+     "key": "C_pct",
+     "label": "碳",
+     "manual_value": 12.8,
+     "manual_unit": "%",
+     "ai_value": 12.8,
+     "ai_unit": "%",
+     "line": 181,
+     "status": "一致"
+    },
+    {
+     "key": "moisture_pct",
+     "label": "含水率",
+     "manual_value": 70.24,
+     "manual_unit": "%",
+     "ai_value": 70.24,
+     "ai_unit": "%",
+     "line": 182,
+     "status": "一致"
+    },
+    {
+     "key": "pH",
+     "label": "腐蚀性 pH 值",
+     "manual_value": 12.26,
+     "manual_unit": "无量纲",
+     "ai_value": 12.26,
+     "ai_unit": "无量纲",
+     "line": 183,
+     "status": "一致"
+    },
+    {
+     "key": "F_gkg",
+     "label": "毒性物质含量：氟",
+     "manual_value": 1.27,
+     "manual_unit": "g/kg",
+     "ai_value": 1.27,
+     "ai_unit": "g/kg",
+     "line": 195,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Hg",
+     "label": "浸出毒性：汞",
+     "manual_value": 0.00014,
+     "manual_unit": "mg/L",
+     "ai_value": 0.00014,
+     "ai_unit": "mg/L",
+     "line": 185,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Cr6",
+     "label": "浸出毒性：六价铬",
+     "manual_value": "ND",
+     "manual_unit": "mg/L",
+     "ai_value": "ND",
+     "ai_unit": "mg/L",
+     "line": 186,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Fe",
+     "label": "浸出毒性：铁",
+     "manual_value": 0.11,
+     "manual_unit": "mg/L",
+     "ai_value": 0.11,
+     "ai_unit": "mg/L",
+     "line": 187,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Cr",
+     "label": "浸出毒性：铬",
+     "manual_value": "ND",
+     "manual_unit": "mg/L",
+     "ai_value": "ND",
+     "ai_unit": "mg/L",
+     "line": 188,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Cu",
+     "label": "浸出毒性：铜",
+     "manual_value": 1.38,
+     "manual_unit": "mg/L",
+     "ai_value": 1.38,
+     "ai_unit": "mg/L",
+     "line": 189,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Pb",
+     "label": "浸出毒性：铅",
+     "manual_value": "ND",
+     "manual_unit": "mg/L",
+     "ai_value": "ND",
+     "ai_unit": "mg/L",
+     "line": 190,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Zn",
+     "label": "浸出毒性：锌",
+     "manual_value": 1.11,
+     "manual_unit": "mg/L",
+     "ai_value": 1.11,
+     "ai_unit": "mg/L",
+     "line": 191,
+     "status": "一致"
+    },
+    {
+     "key": "leach_As",
+     "label": "浸出毒性：砷",
+     "manual_value": 0.00342,
+     "manual_unit": "mg/L",
+     "ai_value": 0.00342,
+     "ai_unit": "mg/L",
+     "line": 192,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Cd",
+     "label": "浸出毒性：镉",
+     "manual_value": "ND",
+     "manual_unit": "mg/L",
+     "ai_value": "ND",
+     "ai_unit": "mg/L",
+     "line": 193,
+     "status": "一致"
+    },
+    {
+     "key": "leach_Ni",
+     "label": "浸出毒性：镍",
+     "manual_value": 0.22,
+     "manual_unit": "mg/L",
+     "ai_value": 0.22,
+     "ai_unit": "mg/L",
+     "line": 194,
+     "status": "一致"
+    },
+    {
+     "key": "lab",
+     "label": "检测机构",
+     "manual_value": "苏州市华测检测技术有限公司",
+     "manual_unit": null,
+     "ai_value": "苏州市华测检测技术有限公司",
+     "ai_unit": null,
+     "line": 164,
+     "status": "一致"
+    },
+    {
+     "key": "entrusted_by",
+     "label": "委托单位",
+     "manual_value": "杭州富阳水务有限公司",
+     "manual_unit": null,
+     "ai_value": "杭州富阳水务有限公司",
+     "ai_unit": null,
+     "line": 164,
+     "status": "一致"
+    }
+   ]
+  },
+  "tool_plan": {
+   "label": "AI 读取",
+   "task": "plan_tools",
+   "model": "通用大模型",
+   "cache_key": "8ae9b65235d3e57f",
+   "steps": [
+    {
+     "tool": "查协同处置出路",
+     "args": {
+      "region": "富阳"
+     },
+     "reason": "先查询公共资源数据中的协同处置出路，了解这批污泥现状基准的处置方式，回答问题1前半部分"
+    },
+    {
+     "tool": "查规模",
+     "args": {
+      "region": "富阳"
+     },
+     "reason": "结合公共资源数据中的区域污泥量与焚烧需求，确认区域规模大小，回答问题1后半部分"
+    },
+    {
+     "tool": "查余热源",
+     "args": {
+      "region": "富阳"
+     },
+     "reason": "查询公共资源数据中的余热源情况，判断路线B热干化是否有可用热源，回答问题2"
+    },
+    {
+     "tool": "查燃料用户",
+     "args": {
+      "region": "富阳"
+     },
+     "reason": "查询公共资源数据中的重点排污单位及锅炉登记信息，判断是否存在可接收污泥燃料的燃料用户，回答问题3"
+    }
+   ]
+  },
+  "eia": {
+   "label": "AI 读取",
+   "task": "extract_eia",
+   "model": "通用大模型",
+   "cache_key": "f9879f6493191e53",
+   "source": "富阳区循环经济产业园一般工业固废焚烧处置技术改造项目环境影响报告书（报批稿，2023-06）",
+   "note": "AI 抽取结果仅作展示；评估仍以人工摘录（data/docs/fy_eia_facts.json）为准",
+   "facts": {
+    "receive_path": {
+     "value": "富阳污水处理厂污泥经压滤、干化处理至含水率55%以下后，由当地相关主管部门协调收运运输到本项目厂区进行焚烧处置",
+     "unit": null,
+     "page": 139,
+     "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后，再由当地相关主管部门协调收运运输到厂区。",
+     "caveat": "该路径描述见139页，146页另有“板框压滤设备脱水后含水率为55%”的表述，143页五期工程环评称脱水后含水率小于60%，口径不完全一致",
+     "lines": [
+      93,
+      94,
+      95
+     ]
+    },
+    "receive_moisture": {
+     "value": 55,
+     "unit": "%",
+     "page": 146,
+     "quote": "由污水处理厂经过板框压滤设备脱水后含水率为 55%后，再由相关主管部门协调收运到本项目厂区",
+     "caveat": "143页引用富阳污水处理厂五期工程环评称脱水后含水率小于60%，与此处55%不一致",
+     "lines": [
+      278,
+      279,
+      280
+     ]
+    },
+    "demand": {
+     "value": 50,
+     "unit": "t/d",
+     "page": 139,
+     "quote": "根据富阳区生态环境主管部门提供数据，富阳区污水处理厂的市政污泥需焚烧\n50t/d。",
+     "caveat": "该数值为富阳区生态环境主管部门提供的需求数据，与本项目规划处理规模（150t/d）不同",
+     "lines": [
+      103,
+      104
+     ]
+    },
+    "planned_capacity": {
+     "value": 150,
+     "unit": "t/d",
+     "page": 143,
+     "quote": "分别焚烧处理生活垃圾 1050t/d+市政污泥 150t/d+一般工业废物 300t/d。",
+     "caveat": "此为本次技改规划规模，非现状需求量",
+     "lines": [
+      201
+     ]
+    },
+    "iw_lhv": {
+     "value": 18837,
+     "unit": "kJ/kg",
+     "page": 139,
+     "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+     "caveat": "该数值与138页检测表中干基高位热值19520KJ/kg、湿基高位热值15010KJ/kg、湿基低位热值13320KJ/kg均不一致，未说明换算或加权方法",
+     "lines": [
+      89
+     ]
+    }
+   },
+   "inconsistencies": [
+    {
+     "topic": "市政污泥需求量与规划处理规模不一致",
+     "description": "市政污泥现状需焚烧量为50t/d，但本次技改规划的市政污泥处理规模为150t/d",
+     "citations": [
+      {
+       "page": 139,
+       "quote": "富阳区污水处理厂的市政污泥需焚烧\n50t/d。",
+       "value": 50,
+       "lines": [
+        103,
+        104
+       ]
+      },
+      {
+       "page": 143,
+       "quote": "分别焚烧处理生活垃圾 1050t/d+市政污泥 150t/d+一般工业废物 300t/d。",
+       "value": 150,
+       "lines": [
+        201
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "市政污泥接收含水率标准不一致",
+     "description": "报告中市政污泥处理至含水率55%以下才送厂区，但引用富阳污水处理厂五期工程环评称脱水后含水率小于60%",
+     "citations": [
+      {
+       "page": 139,
+       "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后",
+       "value": 55,
+       "lines": [
+        93,
+        94
+       ]
+      },
+      {
+       "page": 143,
+       "quote": "富阳污水处理厂污泥处理工艺为：\n采用“离心浓缩脱水一体机+污泥料仓暂存+外运处置”工艺，脱水后（含水率小于 60%）",
+       "value": 60,
+       "lines": [
+        161,
+        162
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "污泥检测样本含水率与接收标准口径不一致",
+     "description": "用于污泥成分检测及热值核算的样本含水率为70.24%，远高于报告所称入炉污泥应达到的55%以下标准",
+     "citations": [
+      {
+       "page": 139,
+       "quote": "富阳污水处理厂目前污泥含水率为70.24%",
+       "value": 70.24,
+       "lines": [
+        95,
+        96
+       ]
+      },
+      {
+       "page": 143,
+       "quote": "含水率 70.24 %",
+       "value": 70.24,
+       "lines": [
+        182
+       ]
+      },
+      {
+       "page": 139,
+       "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后",
+       "value": 55,
+       "lines": [
+        93,
+        94
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "一般工业固废热值数值不一致",
+     "description": "检测表中干基高位热值19520KJ/kg、湿基高位热值15010KJ/kg、湿基低位热值13320KJ/kg，但正文称一般工业固体废物热值为18837kJ/kg，与表中任一数值均不相符",
+     "citations": [
+      {
+       "page": 138,
+       "quote": "干基高位热值 19520 KJ/kg \n湿基高位热值 15010 KJ/kg \n湿基低位热值 13320 KJ/kg",
+       "value": null,
+       "lines": [
+        60,
+        61,
+        62
+       ]
+      },
+      {
+       "page": 139,
+       "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+       "value": 18837,
+       "lines": [
+        89
+       ]
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "rows": [
+     {
+      "fact_id": "EIA_RECEIVE_PATH",
+      "field": "现状接收路径",
+      "manual": {
+       "value": "压滤到含水率 55% 以下，送光大富阳焚烧厂掺烧",
+       "unit": null,
+       "page": 139,
+       "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后，再由当地相关主管部门协调收运运输到厂区。",
+       "note": null
+      },
+      "ai": {
+       "value": "富阳污水处理厂污泥经压滤、干化处理至含水率55%以下后，由当地相关主管部门协调收运运输到本项目厂区进行焚烧处置",
+       "unit": null,
+       "page": 139,
+       "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后，再由当地相关主管部门协调收运运输到厂区。",
+       "caveat": "该路径描述见139页，146页另有“板框压滤设备脱水后含水率为55%”的表述，143页五期工程环评称脱水后含水率小于60%，口径不完全一致",
+       "lines": [
+        93,
+        94,
+        95
+       ]
+      },
+      "value_match": null,
+      "page_match": true,
+      "quote_match": true,
+      "status": "一致",
+      "note": ""
+     },
+     {
+      "fact_id": "EIA_RECEIVE_MOISTURE",
+      "field": "接收含水率",
+      "manual": {
+       "value": 0.55,
+       "unit": "含水率（小数）",
+       "page": 146,
+       "quote": "由污水处理厂经过板框压滤设备脱水后含水率为 55%后，再由相关主管部门协调收运到本项目厂区，本项目厂区内不设专门污泥干化装置。",
+       "note": null
+      },
+      "ai": {
+       "value": 55,
+       "unit": "%",
+       "page": 146,
+       "quote": "由污水处理厂经过板框压滤设备脱水后含水率为 55%后，再由相关主管部门协调收运到本项目厂区",
+       "caveat": "143页引用富阳污水处理厂五期工程环评称脱水后含水率小于60%，与此处55%不一致",
+       "lines": [
+        278,
+        279,
+        280
+       ]
+      },
+      "value_match": true,
+      "page_match": true,
+      "quote_match": true,
+      "status": "一致",
+      "note": ""
+     },
+     {
+      "fact_id": "EIA_DEMAND",
+      "field": "富阳区市政污泥焚烧需求",
+      "manual": {
+       "value": 50,
+       "unit": "t/d",
+       "page": 139,
+       "quote": "根据富阳区生态环境主管部门提供数据，富阳区污水处理厂的市政污泥需焚烧50t/d。",
+       "note": null
+      },
+      "ai": {
+       "value": 50,
+       "unit": "t/d",
+       "page": 139,
+       "quote": "根据富阳区生态环境主管部门提供数据，富阳区污水处理厂的市政污泥需焚烧\n50t/d。",
+       "caveat": "该数值为富阳区生态环境主管部门提供的需求数据，与本项目规划处理规模（150t/d）不同",
+       "lines": [
+        103,
+        104
+       ]
+      },
+      "value_match": true,
+      "page_match": true,
+      "quote_match": true,
+      "status": "一致",
+      "note": ""
+     },
+     {
+      "fact_id": "EIA_PLANNED_CAPACITY",
+      "field": "技改规划污泥处理规模",
+      "manual": {
+       "value": 150,
+       "unit": "t/d",
+       "page": 144,
+       "quote": "一般工业固废的处理量定为300 吨/天，市政污泥量为150 吨/天。",
+       "note": null
+      },
+      "ai": {
+       "value": 150,
+       "unit": "t/d",
+       "page": 143,
+       "quote": "分别焚烧处理生活垃圾 1050t/d+市政污泥 150t/d+一般工业废物 300t/d。",
+       "caveat": "此为本次技改规划规模，非现状需求量",
+       "lines": [
+        201
+       ]
+      },
+      "value_match": true,
+      "page_match": false,
+      "quote_match": false,
+      "status": "数值一致，出处不同",
+      "note": "引用页不同：AI 第 143 页，人工第 144 页"
+     },
+     {
+      "fact_id": "EIA_IW_LHV",
+      "field": "一般工业固废热值（表 4.2-4 湿基低位）",
+      "manual": {
+       "value": 13.32,
+       "unit": "MJ/kg",
+       "page": 138,
+       "quote": "湿基低位热值 13320 KJ/kg",
+       "note": "正文写 18837 kJ/kg，与表格不一致，采用口径一致的湿基低位值（用户 12/6 确认）"
+      },
+      "ai": {
+       "value": 18837,
+       "unit": "kJ/kg",
+       "page": 139,
+       "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+       "caveat": "该数值与138页检测表中干基高位热值19520KJ/kg、湿基高位热值15010KJ/kg、湿基低位热值13320KJ/kg均不一致，未说明换算或加权方法",
+       "lines": [
+        89
+       ]
+      },
+      "value_match": false,
+      "page_match": false,
+      "quote_match": false,
+      "status": "不一致",
+      "note": "数值不同：AI 18837 kJ/kg，人工 13.32 MJ/kg；引用页不同：AI 第 139 页，人工第 138 页"
+     },
+     {
+      "fact_id": "EIA_INCONSISTENT_60",
+      "field": "内部不一致：另一处写含水率小于 60%",
+      "manual": {
+       "value": 0.6,
+       "unit": "含水率（小数）",
+       "page": 143,
+       "quote": "采用“离心浓缩脱水一体机+污泥料仓暂存+外运处置”工艺，脱水后（含水率小于 60%）",
+       "note": null
+      },
+      "ai": {
+       "topic": "市政污泥接收含水率标准不一致",
+       "description": "报告中市政污泥处理至含水率55%以下才送厂区，但引用富阳污水处理厂五期工程环评称脱水后含水率小于60%",
+       "citations": [
+        {
+         "page": 139,
+         "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后",
+         "value": 55,
+         "lines": [
+          93,
+          94
+         ]
+        },
+        {
+         "page": 143,
+         "quote": "富阳污水处理厂污泥处理工艺为：\n采用“离心浓缩脱水一体机+污泥料仓暂存+外运处置”工艺，脱水后（含水率小于 60%）",
+         "value": 60,
+         "lines": [
+          161,
+          162
+         ]
+        }
+       ]
+      },
+      "value_match": null,
+      "page_match": true,
+      "quote_match": true,
+      "status": "一致",
+      "note": ""
+     },
+     {
+      "fact_id": "EIA_INCONSISTENT_IW_LHV",
+      "field": "内部不一致：正文工业固废热值 18837 kJ/kg 与表 4.2-4 不符",
+      "manual": {
+       "value": 18.837,
+       "unit": "MJ/kg",
+       "page": 139,
+       "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+       "note": "表 4.2-4（第 138 页）为干基高位 19520、湿基高位 15010、湿基低位 13320 KJ/kg，正文值与三者都对不上，未注明口径；评估采用湿基低位 13.32 MJ/kg"
+      },
+      "ai": {
+       "topic": "一般工业固废热值数值不一致",
+       "description": "检测表中干基高位热值19520KJ/kg、湿基高位热值15010KJ/kg、湿基低位热值13320KJ/kg，但正文称一般工业固体废物热值为18837kJ/kg，与表中任一数值均不相符",
+       "citations": [
+        {
+         "page": 138,
+         "quote": "干基高位热值 19520 KJ/kg \n湿基高位热值 15010 KJ/kg \n湿基低位热值 13320 KJ/kg",
+         "value": null,
+         "lines": [
+          60,
+          61,
+          62
+         ]
+        },
+        {
+         "page": 139,
+         "quote": "富阳区一般工业固体废物热值为18837kJ/kg。",
+         "value": 18837,
+         "lines": [
+          89
+         ]
+        }
+       ]
+      },
+      "value_match": null,
+      "page_match": true,
+      "quote_match": true,
+      "status": "一致",
+      "note": ""
+     }
+    ],
+    "ai_extra_inconsistencies": [
+     {
+      "topic": "市政污泥需求量与规划处理规模不一致",
+      "description": "市政污泥现状需焚烧量为50t/d，但本次技改规划的市政污泥处理规模为150t/d",
+      "citations": [
+       {
+        "page": 139,
+        "quote": "富阳区污水处理厂的市政污泥需焚烧\n50t/d。",
+        "value": 50,
+        "lines": [
+         103,
+         104
+        ]
+       },
+       {
+        "page": 143,
+        "quote": "分别焚烧处理生活垃圾 1050t/d+市政污泥 150t/d+一般工业废物 300t/d。",
+        "value": 150,
+        "lines": [
+         201
+        ]
+       }
+      ]
+     },
+     {
+      "topic": "污泥检测样本含水率与接收标准口径不一致",
+      "description": "用于污泥成分检测及热值核算的样本含水率为70.24%，远高于报告所称入炉污泥应达到的55%以下标准",
+      "citations": [
+       {
+        "page": 139,
+        "quote": "富阳污水处理厂目前污泥含水率为70.24%",
+        "value": 70.24,
+        "lines": [
+         95,
+         96
+        ]
+       },
+       {
+        "page": 143,
+        "quote": "含水率 70.24 %",
+        "value": 70.24,
+        "lines": [
+         182
+        ]
+       },
+       {
+        "page": 139,
+        "quote": "本项目拟处理的市政污泥由富阳污水处理厂经压滤、干化处理至含水率达到55%以下后",
+        "value": 55,
+        "lines": [
+         93,
+         94
+        ]
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "一致": 5,
+     "数值一致，出处不同": 1,
+     "出处不同": 0,
+     "不一致": 1,
+     "AI 未抽到": 0
+    }
+   }
+  },
+  "explain": null
+ }
+}

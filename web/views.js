@@ -173,7 +173,7 @@ async function viewApi(root) {
           h("div", {}, h("h3", {}, "请求参数"), fieldTable([
             ["sample_id", "样品编号，例如 FY-2023-03-17"],
             ["stage", "sheet_only：只有检测单；with_public：调用公共资源数据后"],
-            ["scenarios", "情景 ID 数组，可为空，只能在 with_public 阶段使用：S1_BASELINE_CONFIRMED、S2_BUYER_LHV_MIN、S3_WASTE_HEAT_CONFIRMED、S4_PILOT_MEASURED（中试回填）"]]),
+            ["scenarios", "情景 ID 数组，可为空，只能在 with_public 阶段使用：S1_BASELINE_CONFIRMED、S2_BUYER_LHV_MIN、S3_WASTE_HEAT_CONFIRMED、S4_PILOT_MEASURED（中试回填）、S5_NO_WASTE_HEAT（余热不可用，不能与 S3 同选）"]]),
           h("h3", {}, "请求示例"),
           code(`curl -X POST ${base}/api/evaluate \\\n  -H "Authorization: Bearer <API Key>" \\\n  -H "Content-Type: application/json" \\\n  -d '{"sample_id": "FY-2023-03-17", "stage": "with_public", "scenarios": ["S4_PILOT_MEASURED"]}'`)),
           h("div", {}, h("h3", {}, "返回字段"), fieldTable([

@@ -10,7 +10,14 @@
       "pilot_dir": "data/pilot", "label": "示例",
       "conflicts": {
         "S1_BASELINE_CONFIRMED": "中试实测已核实现状基准（包含 S1 的效果），S1 不再单独起作用。",
-        "S2_BUYER_LHV_MIN": "S2 与 S4 冲突，已按中试实测处理：S2 的买方热值要求来自另一个买方，与 S4 中山亚南方水泥的接收确认冲突。",
-        "S3_WASTE_HEAT_CONFIRMED": "中试实测已确认余热接入（包含 S3 的效果），S3 不再单独起作用。"}}
+        "S3_WASTE_HEAT_CONFIRMED": "中试实测已确认余热接入（包含 S3 的效果），S3 不再单独起作用。"},
+      "overrides": {
+        "S2_BUYER_LHV_MIN": "敏感性：假设换一个要求 10.5 MJ/kg 的买方，覆盖中试中的买方确认",
+        "S5_NO_WASTE_HEAT": "敏感性：假设余热不可用，覆盖中试中的余热确认，干化改用天然气或燃煤"},
+      "override_rule": "RULES.md 5.2：S2、S5 与 S4 同选时是终评后的敏感性分析，覆盖中试中的对应确认，不改变终评和报告"},
+    "S5_NO_WASTE_HEAT": {"name": "余热不可用", "override": "余热不可用，干化改用天然气或燃煤",
+      "heat_source_options": ["天然气", "燃煤"],
+      "g3_with_pilot": "敏感性：假设余热不可用，干化改用天然气或燃煤；燃料热源总可获得",
+      "excludes": ["S3_WASTE_HEAT_CONFIRMED"]}
   }
 }

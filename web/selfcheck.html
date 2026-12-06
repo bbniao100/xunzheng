@@ -16,7 +16,8 @@
 <body>
 <h1>页面自检</h1>
 <p>开发用：按 4 个角色、各自能进的全部页面和项目的 5 个标签页，在几种演示进度下逐页打开，检查页面文字里有没有
-  “[object”“undefined”“NaN”“null”“Infinity”，并记录脚本报错；第一页另检查数字格式（整数末尾的 0 不能被去掉）。开放接口页里有意展示的 JSON 返回示例（代码块）不检查。</p>
+  “[object”“undefined”“NaN”“null”“Infinity”，并记录脚本报错；第一页另检查数字格式（整数末尾的 0 不能被去掉）；
+  最后在终评页滚到敏感性分析、勾选情景，检查滚动位置没有跳回顶部。开放接口页里有意展示的 JSON 返回示例（代码块）不检查。</p>
 <p>会改写本标签页的 sessionStorage（角色和演示进度）。跑完后从登录页重新进入即可。</p>
 <button id="run" type="button">开始自检</button>
 <p id="summary" aria-live="polite"></p>
@@ -38,6 +39,8 @@ const STATES = {
   "加敏感性情景 S2、S3": { stage: "with_public", sens: ["S2_BUYER_LHV_MIN", "S3_WASTE_HEAT_CONFIRMED"] },
   "已录入中试结果、已提交": { stage: "with_public", pilot: true, submitted: true },
   "已签发": { stage: "with_public", pilot: true, submitted: true, signed: true },
+  "终评后敏感性 S2、S5": { stage: "with_public", pilot: true, submitted: true, sens: ["S2_BUYER_LHV_MIN", "S5_NO_WASTE_HEAT"] },
+  "终评后敏感性 S5": { stage: "with_public", pilot: true, sens: ["S5_NO_WASTE_HEAT"] },
 };
 const BAD = /\[object|undefined|NaN|\bnull\b|Infinity/g;
 const frame = document.getElementById("frame");
@@ -92,6 +95,39 @@ function checkFmt(win) {
   return cases.filter(([x, d, e]) => fmt(x, d) !== e).map(([x, d, e]) => `fmt(${x}, ${d}) 得到 ${fmt(x, d)}，应为 ${e}`);
 }
 
+async function checkScrollKept(id) {
+  sessionStorage.setItem("proj:" + PID, JSON.stringify({ stage: "with_public", pilot: true, sens: [] }));
+  const errors = await load(`app.html?role=assessor&check=scroll-${id}#/project/${PID}/final`);
+  await settle();
+  const w = frame.contentWindow, doc = frame.contentDocument;
+  const sens = doc.getElementById("sens");
+  if (!sens) return ["没有找到敏感性分析面板"];
+  sens.scrollIntoView({ block: "start" });
+  await sleep(100);
+  const before = w.scrollY, topBefore = sens.getBoundingClientRect().top;
+  if (before < 200) return [`页面没能滚下去（scrollY=${before}），无法检查`];
+  // 被检查的 iframe 可能在屏幕外，浏览器不给它排版，"加载中"那一瞬间的跳顶就不会发生。
+  // 所以勾选后每 5 ms 读一次 offsetHeight 强制排版（与真实浏览时每帧排版一致），记下见到的最小滚动位置。
+  let lowest = before;
+  doc.querySelector(`#sens input[value="${id}"]`).click();
+  for (let i = 0; i < 1000 && !doc.querySelector("#sens .sens-band"); i++) {
+    void doc.body.offsetHeight;
+    lowest = Math.min(lowest, w.scrollY);
+    await sleep(5);
+  }
+  await sleep(300);
+  void doc.body.offsetHeight;
+  lowest = Math.min(lowest, w.scrollY);
+  const after = w.scrollY, panel = doc.getElementById("sens");
+  const topAfter = panel ? panel.getBoundingClientRect().top : NaN;
+  const problems = errors.map((e) => "脚本报错：" + e);
+  if (!doc.querySelector("#sens .sens-band")) problems.push("勾选后没有出现敏感性结果");
+  if (after < before - 5) problems.push(`滚动位置从 ${Math.round(before)} 跳到 ${Math.round(after)}`);
+  else if (lowest < before - 5) problems.push(`渲染途中滚动位置从 ${Math.round(before)} 跳到 ${Math.round(lowest)}`);
+  if (!(Math.abs(topAfter - topBefore) <= 5)) problems.push(`敏感性分析面板从视口 ${Math.round(topBefore)} 移到 ${Math.round(topAfter)}`);
+  return problems;
+}
+
 function row(ok, role, state, route, detail) {
   tbody.append(Object.assign(document.createElement("tr"), {
     innerHTML: `<td class="${ok ? "ok" : "bad"}">${ok ? "通过" : "有问题"}</td><td>${role}</td><td>${state}</td><td>#/${route}</td><td class="hit"></td>`,
@@ -127,6 +163,12 @@ async function runAll() {
         document.getElementById("summary").textContent = `已检查 ${n} 页，有问题 ${bad} 页`;
       }
     }
+  }
+  // 勾选情景后同页重新渲染，滚动位置不能跳回顶部（12/6 电脑端实录：勾 S2、S3 后回到页面最上面）
+  for (const id of ["S2_BUYER_LHV_MIN", "S5_NO_WASTE_HEAT"]) {
+    const problems = await checkScrollKept(id);
+    n++; if (problems.length) bad++;
+    row(!problems.length, "assessor", "已录入中试结果", `project/${PID}/final（滚到敏感性分析后勾选 ${id}）`, problems.join(" ｜ "));
   }
   document.getElementById("summary").textContent = `完成：共检查 ${n} 页，有问题 ${bad} 页。`;
   document.body.dataset.done = bad ? "bad" : "ok";

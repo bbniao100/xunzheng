@@ -6,6 +6,7 @@ evaluate() 的返回结构见 AGENTS.md 的"API 契约"。它是 CUJ 测试和 /
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 
 from app import ai, config, tools
@@ -13,10 +14,27 @@ from app.engine import assess, carbon as C, physics as P, rating as R
 
 STAGES = ("sheet_only", "with_public")
 PILOT = config.PILOT_SCENARIO
-SCENARIOS = ("S1_BASELINE_CONFIRMED", "S2_BUYER_LHV_MIN", "S3_WASTE_HEAT_CONFIRMED", PILOT)  # 见 RULES.md 第 5 节
+NO_HEAT = "S5_NO_WASTE_HEAT"
+SCENARIOS = ("S1_BASELINE_CONFIRMED", "S2_BUYER_LHV_MIN", "S3_WASTE_HEAT_CONFIRMED", PILOT, NO_HEAT)  # 见 RULES.md 第 5 节
+SENSITIVITY = ("S2_BUYER_LHV_MIN", NO_HEAT)   # 与 S4 同选时覆盖中试中的对应确认（RULES.md 5.2 终评后的敏感性分析）
+EXCLUSIVE = (("S3_WASTE_HEAT_CONFIRMED", NO_HEAT),)   # 余热确认与余热不可用不能同选
 M_PRESSED, M_DRIED = C.M_PRESSED, C.M_DRIED
 UNIT_CARBON = "tCO2e/t湿泥"
 CHOICE_LABELS = {"heat_source": "热源", "displaced_fuel": "被替代燃料"}
+
+
+def combos():
+    """页面和静态导出会用到的全部组合：只有检测单 1 种 + 调用公共资源数据后情景的合法子集（去掉互斥的）。"""
+    yield "sheet_only", []
+    for n in range(len(SCENARIOS) + 1):
+        for sc in itertools.combinations(SCENARIOS, n):
+            if not any(set(pair) <= set(sc) for pair in EXCLUSIVE):
+                yield "with_public", list(sc)
+
+
+def has_explain(scenarios: list | tuple) -> bool:
+    """敏感性组合不生成 AI 解释（RULES.md 5.2）：S2 或 S5 与 S4 同选；S5 单独使用时也不生成（页面只在 S4 之后显示 S5）。"""
+    return NO_HEAT not in scenarios and not (PILOT in scenarios and "S2_BUYER_LHV_MIN" in scenarios)
 
 
 def load_sample(sample_id: str) -> dict:
@@ -78,6 +96,9 @@ def _r(x):
 def evaluate(sample_id: str, stage: str = "sheet_only", scenarios: list | tuple = ()) -> dict:
     """引擎结果 + ai 字段（AI 读取检测单和环评、工具编排、解释；只作展示，不改任何数字和评级）。"""
     res = _evaluate_core(sample_id, stage, scenarios)
+    if not has_explain(res["scenarios"]):
+        res["ai"] = ai.annotate(res, None, load_sample(sample_id), with_explain=False)
+        return res
     # 解释"相对上一步变了什么"：调用公共资源数据对比只有检测单；情景或中试回填对比无情景；
     # 中试回填之上再加情景（敏感性分析）对比只有中试回填
     prev = None
@@ -101,6 +122,9 @@ def _evaluate_core(sample_id: str, stage: str = "sheet_only", scenarios: list | 
     scenarios = [s for s in SCENARIOS if s in scenarios]   # 去重并固定顺序，保证同输入同输出
     if scenarios and stage != "with_public":
         raise ValueError("情景需要在调用公共资源数据之后使用")
+    for pair in EXCLUSIVE:
+        if set(pair) <= set(scenarios):
+            raise ValueError(f"情景 {pair[0]} 与 {pair[1]} 不能同时选")
 
     sample = load_sample(sample_id)
     carbon_params, screening, scen_params = _params("carbon"), _params("screening"), _params("scenarios")
@@ -108,13 +132,15 @@ def _evaluate_core(sample_id: str, stage: str = "sheet_only", scenarios: list | 
     target_max = screening["fuel_user_targets_max"]["value"]
     out = _Out()
 
-    # ---------- 中试回填（S4）：以实测确认为准，S1、S3 的效果已包含在内，S2 与之冲突时不起作用 ----------
+    # ---------- 中试回填（S4）：以实测确认为准，S1、S3 的效果已包含在内；
+    # S2、S5 与之同选时是终评后的敏感性分析，覆盖中试中的买方确认、余热确认（RULES.md 5.2） ----------
     pilot = load_pilot(sample_id) if PILOT in scenarios else None
     notices = []
     if pilot:
-        conflicts = scen_params["scenarios"][PILOT]["conflicts"]
-        notices = [{"code": f"{s}_WITH_PILOT", "message": conflicts[s]} for s in scenarios if s in conflicts]
-    effective = [s for s in scenarios if s != PILOT and not pilot]   # 真正起作用的假设情景
+        sp = scen_params["scenarios"][PILOT]
+        texts = {**sp["conflicts"], **sp["overrides"]}
+        notices = [{"code": f"{s}_WITH_PILOT", "message": texts[s]} for s in scenarios if s in texts]
+    effective = [s for s in scenarios if s != PILOT and (not pilot or s in SENSITIVITY)]   # 真正起作用的假设情景
     scen = {s: scen_params["scenarios"][s] for s in effective}
     is_scenario = bool(effective)
     pilot_items = {it["key"]: it for it in pilot["items"]} if pilot else {}
@@ -220,30 +246,42 @@ def _evaluate_core(sample_id: str, stage: str = "sheet_only", scenarios: list | 
         for choice in fixed:
             if it.get(choice):
                 fixed[choice] = it[choice]
+    # S5 余热不可用：热源只在天然气、燃煤中取（覆盖中试的余热确认），不作为待核实的未知项排序
+    heat_options = scen.get(NO_HEAT, {}).get("heat_source_options")
+    if heat_options:
+        fixed["heat_source"] = None
+    calc_fixed = dict(fixed, heat_source=fixed["heat_source"] or heat_options)
     choices = carbon_params["choices"]
-    unknowns = {k: list(choices[k]["options"]) for k, v in fixed.items() if v is None}
+    unknowns = {k: list(choices[k]["options"]) for k, v in calc_fixed.items() if v is None}
     if baseline_state == "unknown":
         interval, annual, ranked = None, None, []
     else:
-        interval = C.delta_e_interval(sample, calc_params, fixed["heat_source"], fixed["displaced_fuel"])
-        ranked = C.rank_unknowns(sample, calc_params, unknowns, fixed)
+        interval = C.delta_e_interval(sample, calc_params, calc_fixed["heat_source"], calc_fixed["displaced_fuel"])
+        ranked = C.rank_unknowns(sample, calc_params, unknowns, calc_fixed)
         annual = None
         if C.classify_value(interval) == R.POS:
             scale = carbon_params["regional_scale"]
             annual = C.annualize(interval, scale["value_t_per_day"])
     value_class = C.classify_value(interval)
     # 只有固定了碳参数选项的情景才影响碳区间；中试回填时碳区间由实测值算出（示例数据）
-    carbon_cat = pilot["source_category"] if pilot else ("情景预测" if any(fixed.values()) else "假设")
+    if heat_options:
+        carbon_cat = "情景预测"
+    else:
+        carbon_cat = pilot["source_category"] if pilot else ("情景预测" if any(fixed.values()) else "假设")
     carbon_ev = list(baseline["evidence_ids"]) + (["E-S3"] if "S3_WASTE_HEAT_CONFIRMED" in scen else []) + \
-        [pilot_ev[k] for k, it in pilot_items.items() if it.get("param") or it.get("heat_source") or it.get("displaced_fuel")]
+        [pilot_ev[k] for k, it in pilot_items.items()
+         if it.get("param") or (it.get("heat_source") and not heat_options) or it.get("displaced_fuel")] + \
+        ([out.ev("E-S5", "情景预测", "情景 S5：余热不可用", scen[NO_HEAT]["override"])] if heat_options else [])
+    heat_text = f"；热源按情景 S5（余热不可用）在{'、'.join(heat_options)}中取，工况系数 k 按范围取" if heat_options else ""
     if interval is not None:
         if pilot:
+            confirmed_text = ("热源、被替代燃料取中试确认（" + "、".join(v for v in fixed.values() if v) + "）") if not heat_options \
+                else f"被替代燃料取中试确认（{fixed['displaced_fuel']}）{heat_text}"
             cref = ("RULES.md 4.1 公式；" + "、".join(f"{it['label']} {it['value']}" for it in pilot_items.values() if it.get("param"))
-                    + "取中试实测；热源、被替代燃料取中试确认（" + "、".join(v for v in fixed.values() if v)
-                    + "）；其余参数见 data/params/carbon.json。" + pilot["note"])
+                    + "取中试实测；" + confirmed_text + "；其余参数见 data/params/carbon.json。" + pilot["note"])
         else:
             cref = ("RULES.md 4.1 公式；参数见 data/params/carbon.json（k、干化电耗、焚烧厂发电效率为假设范围，待专家校准）；"
-                    f"未固定项：{'、'.join(CHOICE_LABELS[u] for u in unknowns) or '无'}")
+                    f"未固定项：{'、'.join(CHOICE_LABELS[u] for u in unknowns) or '无'}{heat_text}")
         out.value("carbon_lo", "碳减排区间下限（B 相对现状 A）", interval[0], UNIT_CARBON, carbon_cat, cref, carbon_ev,
                   is_example=bool(pilot))
         out.value("carbon_hi", "碳减排区间上限（B 相对现状 A）", interval[1], UNIT_CARBON, carbon_cat, cref, carbon_ev,
@@ -271,6 +309,11 @@ def _evaluate_core(sample_id: str, stage: str = "sheet_only", scenarios: list | 
 
     # ---------- 路线 B：门槛、价值、潜力、证据、任务 ----------
     buyer_min = scen.get("S2_BUYER_LHV_MIN", {}).get("buyer_lhv_min_MJkg")
+    gate_confirmed = {g: f"中试实测（示例）：{it['value']}" for g, it in confirmed.items() if g in R.GATE_KEYS}
+    if buyer_min is not None:   # 敏感性：S2 换一个买方，覆盖中试中的买方确认（G2 按 S2 判）
+        gate_confirmed.pop("G2", None)
+    if heat_options and "G3" in gate_confirmed:   # 敏感性：余热不可用，改用燃料热源，G3 仍满足
+        gate_confirmed["G3"] = scen[NO_HEAT]["g3_with_pilot"]
     heat_names = None if heat_rec is None else [
         f"{r['short_name']}（{config.CATEGORY_TEXT.get(r['source_category'], r['source_category'])}）" for r in heat_rec]
     items = assess.gate_items_b({
@@ -280,7 +323,7 @@ def _evaluate_core(sample_id: str, stage: str = "sheet_only", scenarios: list | 
         if fuel_rec is not None else None,
         "heat_sources": heat_names,
         "heat_confirmed": fixed["heat_source"] == "余热" and "S3_WASTE_HEAT_CONFIRMED" in scen,
-        "confirmed": {g: f"中试实测（示例）：{it['value']}" for g, it in confirmed.items() if g in R.GATE_KEYS},
+        "confirmed": gate_confirmed,
     }, thresholds)
     gate_result = R.gate(items)
     kinds = assess.evidence_kinds_b({

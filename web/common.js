@@ -2,7 +2,8 @@
 // 这里只有显示逻辑，不做任何判定。
 let STATIC = false;
 
-// 静态部署时的文件名约定（M7 的 app.export_static 按同一规则导出）
+// 静态部署时的文件名约定（M7 的 app.export_static 按同一规则导出）：情景按 S1、S2、S3、S4、S5 的固定顺序用 + 连接，
+// 调用方（project.js 的 evaluate）负责排序；S3 与 S5 不能同选，没有对应文件
 function staticPath(path, body) {
   if (path === "/api/evaluate") {
     const sc = body.scenarios.length ? body.scenarios.join("+") : "none";

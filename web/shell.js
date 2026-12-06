@@ -57,15 +57,26 @@ async function route() {
   const navKey = ROLE === "client" ? "reports" : name;
   renderNav(navKey);
   document.getElementById("crumb").textContent = navLabel(navKey);
-  const root = h("div", {}, h("p", { class: "placeholder" }, "加载中"));
-  document.getElementById("view").replaceChildren(root);
-  if (key !== lastRouteKey) window.scrollTo(0, 0);
+  const viewEl = document.getElementById("view");
+  const same = key === lastRouteKey;
   lastRouteKey = key;
-  try {
-    await view(root, args);
-  } catch (e) {
-    root.replaceChildren(h("div", { class: "notice error" }, "加载失败：" + e.message));
+  const root = h("div", {}, h("p", { class: "placeholder" }, "加载中"));
+  if (!same) {
+    // 换页：先显示"加载中"，回到顶部
+    viewEl.replaceChildren(root);
+    window.scrollTo(0, 0);
+    try { await view(root, args); } catch (e) { root.replaceChildren(h("div", { class: "notice error" }, "加载失败：" + e.message)); }
+    return;
   }
+  // 同页重新渲染（勾选情景、提交、签发等操作之后）：保持滚动位置。
+  // 原来的问题：页面先缩成一行"加载中"，浏览器把滚动位置夹回顶部。
+  // 做法：渲染期间用 min-height 撑住原高度（视图仍挂在文档里，依赖 DOM 的渲染和证据柱动画不受影响），渲染完恢复位置。
+  const y = window.scrollY;
+  viewEl.style.minHeight = viewEl.offsetHeight + "px";
+  viewEl.replaceChildren(root);
+  try { await view(root, args); } catch (e) { root.replaceChildren(h("div", { class: "notice error" }, "加载失败：" + e.message)); }
+  window.scrollTo(0, y);
+  viewEl.style.minHeight = "";
 }
 
 // 同一路由重新渲染（操作之后），保持滚动位置
