@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+data/runtime/
+# 注意：data/llm_cache/ 要提交，它是离线回放的依据
+# 公开发布目录（scripts/build_dist.py 生成，单独推到公开仓库）
+dist/

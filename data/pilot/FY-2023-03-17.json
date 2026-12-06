@@ -1,0 +1,25 @@
+{
+  "sample_id": "FY-2023-03-17",
+  "note": "示例数据：用于演示回填流程，不是真实中试结果",
+  "is_example": true,
+  "source_category": "中试实测",
+  "rule": "RULES.md 5.1 情景 S4：中试实测回填",
+  "items": [
+    {"key": "baseline", "confirms": "baseline", "label": "现状基准核实", "value": "光大富阳确认现行接收规格 55%、有余量", "unit": "",
+     "source": "光大富阳确认（示例）", "is_example": true, "task_codes": [], "effect": "基准证据变为“现行匹配”"},
+    {"key": "hazard", "confirms": "G1", "label": "危废腐蚀性鉴别", "value": "委托有资质机构鉴别，结论为不属于危险废物", "unit": "",
+     "source": "资质机构鉴别报告（示例）", "is_example": true, "task_codes": ["VERIFY_PH_HAZARD"], "effect": "G1 满足"},
+    {"key": "waste_heat", "confirms": "G3", "label": "余热接入试验", "value": "光大富阳的余热可供干化，试运行稳定", "unit": "",
+     "source": "中试试运行记录（示例）", "is_example": true, "task_codes": ["VERIFY_HEAT_SOURCE"],
+     "effect": "G3 满足，热源固定为余热", "heat_source": "余热"},
+    {"key": "buyer", "confirms": "G2", "label": "买方接收确认", "value": "山亚南方水泥确认，可按替代燃料接收（水泥窑协同）", "unit": "",
+     "source": "山亚南方水泥确认（示例）", "is_example": true, "task_codes": ["VERIFY_OUTLET", "VERIFY_DISPLACED_FUEL"],
+     "effect": "G2 满足，被替代燃料固定为煤", "displaced_fuel": "煤"},
+    {"key": "drying_power", "label": "干化电耗实测", "value": 68, "unit": "kWh/吨蒸发水",
+     "source": "中试实测（示例）", "is_example": true, "task_codes": [], "effect": "参数由范围变为点值",
+     "param": "drying_kwh_per_t_water"},
+    {"key": "eta_e", "label": "焚烧厂发电效率", "value": 0.22, "unit": "-",
+     "source": "光大富阳提供（示例）", "is_example": true, "task_codes": [], "effect": "参数由范围变为点值",
+     "param": "incinerator_eta_e"}
+  ]
+}

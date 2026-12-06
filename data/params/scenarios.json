@@ -1,0 +1,16 @@
+{
+  "version": "scenarios-v0.1",
+  "scenarios": {
+    "S1_BASELINE_CONFIRMED": {"name": "现状基准确认", "override": "接收方确认现行规格为 55% 且有余量"},
+    "S2_BUYER_LHV_MIN": {"name": "买方热值要求", "override": "目标买方要求低位热值不低于示例值",
+      "buyer_lhv_min_MJkg": 10.5, "label": "示例",
+      "source": "温州 2025 年投产的污泥燃料棒热值约 2500 大卡/千克（浙江省经信厅网站报道，zjic.zj.gov.cn，2025-07），即本省已上市同类产品的水平"},
+    "S3_WASTE_HEAT_CONFIRMED": {"name": "余热接入确认", "override": "热源确认为焚烧厂余热", "heat_source": "余热"},
+    "S4_PILOT_MEASURED": {"name": "中试实测回填", "override": "基地完成中试并录入实测结果（示例数据，不是真实中试结果）",
+      "pilot_dir": "data/pilot", "label": "示例",
+      "conflicts": {
+        "S1_BASELINE_CONFIRMED": "中试实测已核实现状基准（包含 S1 的效果），S1 不再单独起作用。",
+        "S2_BUYER_LHV_MIN": "S2 与 S4 冲突，已按中试实测处理：S2 的买方热值要求来自另一个买方，与 S4 中山亚南方水泥的接收确认冲突。",
+        "S3_WASTE_HEAT_CONFIRMED": "中试实测已确认余热接入（包含 S3 的效果），S3 不再单独起作用。"}}
+  }
+}

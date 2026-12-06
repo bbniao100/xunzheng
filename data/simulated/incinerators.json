@@ -1,0 +1,51 @@
+{
+ "dataset": "生活垃圾焚烧厂基础信息（S330000TAB0220181029000207）+ 浙江省生活垃圾焚烧厂运行信息（S330000TAB0220181029000208）",
+ "source_category": "模拟数据",
+ "note": "两张均为受限表，按数据字典字段 1:1 模拟（签名字段带 SIMULATED 标记，原样保留），不可作为真实事实引用。接收市政污泥、规划规模来自富阳环评人工摘录；余热字段为模拟值，未经确认",
+ "filter": "所属行政区 = 杭州市富阳区；运行信息按垃圾焚烧厂代码关联",
+ "raw_row_count": {
+  "01": 13,
+  "02": 63
+ },
+ "row_count": 1,
+ "records": [
+  {
+   "accepts_municipal_sludge": true,
+   "sludge_planned_t_per_day": 150,
+   "eia_fact_ids": [
+    "EIA_RECEIVE_PATH",
+    "EIA_PLANNED_CAPACITY"
+   ],
+   "waste_heat": {
+    "type": "余热锅炉蒸汽",
+    "available": null,
+    "note": "可供量未知，需向焚烧厂核实"
+   },
+   "name": "光大环境能源（杭州富阳）有限公司",
+   "short_name": "光大富阳",
+   "name_note": "模拟表厂名为“光大环保能源（富阳）有限公司”；04 重点排污单位表（真实）中为“光大环境能源（杭州富阳）有限公司”，展示用后者",
+   "simulated_name": "光大环保能源（富阳）有限公司",
+   "plant_code": "LJFSC330111001",
+   "region_code": "330111",
+   "address": "浙江省杭州市富阳区渌渚镇循环经济产业园",
+   "design_capacity_t_per_day": 1500.0,
+   "operation_start": "2019-06-28",
+   "status": "运行",
+   "operation": {
+    "days": 63,
+    "first_day": "2026-10-01",
+    "last_day": "2026-12-02",
+    "min_t_per_day": 1354.2,
+    "max_t_per_day": 1519.9,
+    "mean_t_per_day": 1437.3
+   },
+   "signature": {
+    "签名机构": "浙江省住房和城乡建设厅",
+    "签名值": "SIMULATED",
+    "时间戳": "2026-12-05 00:00:00",
+    "签名公钥证书": "SIMULATED-CERT",
+    "签名HASH值": "SIMULATED-HASH"
+   }
+  }
+ ]
+}

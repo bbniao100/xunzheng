@@ -1,0 +1,94 @@
+{
+  "version": "screening-v0.2",
+  "params": {
+    "ash_high_pct": {
+      "value": 50,
+      "unit": "%",
+      "source": "RULES.md 第 2 节：灰分 ≥ 50% 时对燃料不利、对建材有利",
+      "category": "假设"
+    },
+    "ph_corrosive_limit": {
+      "value": 12.5,
+      "unit": "-",
+      "source": "GB 5085.1-2007 危险废物鉴别标准 腐蚀性鉴别：pH ≥ 12.5",
+      "status": "限值待核实原文",
+      "category": "公开文件"
+    },
+    "ph_near_margin": {
+      "value": 0.5,
+      "unit": "-",
+      "source": "假设：距限值 0.5 以内视为接近",
+      "category": "假设"
+    }
+  },
+  "ets_sectors": {
+    "source": "全国碳市场覆盖行业：发电（2021 起）；钢铁、水泥、铝冶炼（2025 年扩围）。行业代码按 GB/T 4754-2017 国民经济行业分类；数据字典未列代码表，代码含义待核（见 PLAN.md 待用户确认）",
+    "category": "公共数据推断",
+    "status": "按行业代码推断属于覆盖行业；是否列入重点排放单位名单（年排放 2.6 万 tCO2e 以上）未核实",
+    "match": "用 04 表国民经济行业代码按前缀匹配；该代码不够细（如只到门类“C”）而排污许可行业代码与它一致且更细时，改用门类字母 + 排污许可行业代码（如“C”+“301”→ C301）。得到的代码仍比规则粗（如 C301 之于 C3011）时，再要求企业名称含 name_keywords 之一",
+    "rules": [
+      {
+        "sector": "发电",
+        "industry_prefixes": [
+          "D4411",
+          "D4412"
+        ],
+        "label": "火力发电、热电联产",
+        "name_keywords": [],
+        "note": "12/6 M9 加入热电联产 D4412"
+      },
+      {
+        "sector": "水泥",
+        "industry_prefixes": [
+          "C3011"
+        ],
+        "label": "水泥制造",
+        "name_keywords": [
+          "水泥"
+        ]
+      },
+      {
+        "sector": "钢铁",
+        "industry_prefixes": [
+          "C311",
+          "C312"
+        ],
+        "label": "炼铁、炼钢（粗钢生产）",
+        "name_keywords": [],
+        "note": "12/6 用户确认由 C31 收窄：全国碳市场钢铁扩围覆盖粗钢生产，不含 C313 钢压延加工等"
+      },
+      {
+        "sector": "铝冶炼",
+        "industry_prefixes": [
+          "C3216"
+        ],
+        "label": "铝冶炼",
+        "name_keywords": [
+          "铝"
+        ]
+      }
+    ]
+  },
+  "building_material_sectors": {
+    "value": [
+      "水泥"
+    ],
+    "source": "灰分可进入熟料、石灰本是水泥原料：水泥窑是高灰分污泥的候选去向（路线 C，只作建议）",
+    "category": "假设"
+  },
+  "fuel_user_targets_max": {
+    "value": 3,
+    "source": "核实任务和建议里点名的对象数（候选燃料用户按覆盖行业优先、SO2+NOx 许可量、锅炉台数排序），多出的写“等 N 家”",
+    "category": "假设"
+  },
+  "kiln_waste_heat": {
+    "sectors": [
+      "水泥"
+    ],
+    "equipment_keyword": "余热",
+    "type": "水泥窑余热锅炉",
+    "note": "余热锅炉通常用于自发电，可供外部干化的余量未核实",
+    "source": "特种设备使用登记证（锅炉）中，属于水泥行业的企业登记的余热锅炉，作为第二类候选余热源（12/6 用户确认）",
+    "category": "公共数据推断"
+  }
+}

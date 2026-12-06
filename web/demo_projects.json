@@ -1,0 +1,23 @@
+{
+  "_说明": "工作台列表里的示例项目，整行标“示例”，只用于展示列表，不能点开。可以分属不同品类。不含任何金额，也不写碳减排数字。",
+  "projects": [
+    {
+      "id": "DEMO-YR-01", "name": "某印染企业废水处理污泥", "category": "印染污泥", "client": "某印染企业（示例）",
+      "stage": "中试", "potential": "条件性", "evidence_level": "部分",
+      "evidence_layers": ["检测单", "公共资源数据"], "hyp": true,
+      "carbon": "未核算", "updated": "2026-12-04", "report_status": "初评草稿"
+    },
+    {
+      "id": "DEMO-GZ-02", "name": "某钢铁企业冶炼渣", "category": "工业废渣", "client": "某钢铁企业（示例）",
+      "stage": "初评", "potential": "待判", "evidence_level": "部分",
+      "evidence_layers": ["检测单", "公共资源数据"], "hyp": false,
+      "carbon": "未核算", "updated": "2026-12-03", "report_status": "初评草稿"
+    },
+    {
+      "id": "DEMO-JZ-03", "name": "某地块工程渣土", "category": "建筑渣土", "client": "某建设单位（示例）",
+      "stage": "送检", "potential": "待判", "evidence_level": "不足",
+      "evidence_layers": ["检测单"], "hyp": false,
+      "carbon": "未核算", "updated": "2026-12-01", "report_status": "初评草稿"
+    }
+  ]
+}

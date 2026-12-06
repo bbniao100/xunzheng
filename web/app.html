@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>循证·固废资源化评估平台</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-name"><img class="brand-logo" src="logo.svg" alt="">循证</div>
+      <div class="brand-sub">固废资源化评估平台</div>
+    </div>
+    <nav aria-label="主导航"><ul id="nav" class="nav"></ul></nav>
+    <div class="side-foot">
+      <div>富阳固废中试基地</div>
+      <button id="btn-reset" type="button" hidden>重置演示进度</button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <span id="crumb" class="crumb"></span>
+      <span id="status" class="status">连接中</span>
+      <span class="who">当前角色：<b id="role-name"></b></span>
+      <a class="btn btn-line btn-small" href="login.html">切换角色</a>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- 评级方法（原 method.html）。规则文字是 RULES.md v0.2 的公开说明；RULES.md 改动后要同步这里。 -->
+<template id="tpl-method">
+  <div class="doc">
+    <div class="page-head"><div>
+      <h1>评级方法</h1>
+      <p>评级规则 <span id="rule-version">v0.2</span>。规则、公式和参数全部公开；所有数字由公开公式计算，AI 只负责读文件、编排查询和解释，不负责算数。</p>
+    </div></div>
+    <nav class="toc" aria-label="目录">
+      <a href="#m-overview">总览</a><a href="#m-gate">门槛三项</a><a href="#m-value">价值</a><a href="#m-matrix">12 格判定表</a>
+      <a href="#m-evidence">证据分级</a><a href="#m-order">核实顺序</a><a href="#m-carbon">碳核算公式</a><a href="#m-params">参数表</a><a href="#m-channels">变现通道</a><a href="#m-models">数据分级与模型部署</a>
+    </nav>
+
+    <section id="m-overview" class="panel">
+      <h2>总览：先看能不能做，再看比现状好多少</h2>
+      <ol class="steps">
+        <li><b>现状基准 A</b>：这批泥现在怎么处理。A 不评级，所有候选路线都和它比。基准从公共资源数据中找出。</li>
+        <li><b>门槛</b>：候选路线能不能做（技术约束、出路、外部条件三项）。</li>
+        <li><b>价值</b>：相对现状基准的碳减排区间（tCO2e/吨湿泥），正数表示减排。</li>
+        <li><b>经济潜力</b> = 门槛 × 价值，查 12 格判定表。</li>
+        <li><b>证据充分度</b>与经济潜力分开显示，说明结论有多可靠。只有证据充分时，报告才可签发。</li>
+        <li><b>首项核实任务</b>按对结论的影响排序自动生成：先核实对碳区间影响最大的那一项。</li>
+      </ol>
+      <p class="meta">不输出任何金额。碳减排是核算值，不是经核证的减排量。规则原文见仓库 RULES.md。</p>
+    </section>
+
+    <section id="m-gate" class="panel">
+      <h2>门槛三项</h2>
+      <table class="doc-table">
+        <thead><tr><th>项</th><th>判断什么</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>G1 技术约束</td><td>泥质会不会让这条路线无法进行（例如 pH 接近危废腐蚀性鉴别限值）</td><td rowspan="3">每项判为<b class="g-满足">满足</b>、<b class="g-不满足">不满足</b>或<b class="g-待核">待核</b></td></tr>
+          <tr><td>G2 出路</td><td>产品有没有接收方；规格是否满足；买方能不能合法使用（污泥燃料按产品还是按固废管理，各地执行不同）</td></tr>
+          <tr><td>G3 外部条件</td><td>需要的外部热源是否可得</td></tr>
+        </tbody>
+      </table>
+      <p>门槛结论：</p>
+      <ul>
+        <li>任一项不满足，且没有可行的处理步骤：<b class="gr-不通过">不通过</b></li>
+        <li>否则，任一项待核：<b class="gr-待核">待核</b></li>
+        <li>否则：<b class="gr-通过">通过</b></li>
+      </ul>
+    </section>
+
+    <section id="m-value" class="panel">
+      <h2>价值：碳减排区间 [lo, hi]</h2>
+      <table class="doc-table narrow">
+        <thead><tr><th>条件</th><th>价值</th></tr></thead>
+        <tbody>
+          <tr><td>现状基准未知（只有检测单时）</td><td><span class="vc vc-未知">未知</span></td></tr>
+          <tr><td>lo &gt; 0</td><td><span class="vc vc-正">正</span></td></tr>
+          <tr><td>hi ≤ 0</td><td><span class="vc vc-负">负</span></td></tr>
+          <tr><td>其他（区间跨过 0）</td><td><span class="vc vc-不确定">不确定</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="m-matrix" class="panel">
+      <h2>12 格判定表：经济潜力 = 门槛 × 价值</h2>
+      <table class="matrix">
+        <thead><tr><th>门槛 \ 价值</th><th>正</th><th>不确定</th><th>负</th><th>未知</th></tr></thead>
+        <tbody>
+          <tr><th>通过</th><td class="p-较有利">较有利</td><td class="p-条件性">条件性</td><td class="p-受限">受限</td><td class="p-待判">待判</td></tr>
+          <tr><th>待核</th><td class="p-条件性">条件性</td><td class="p-待判">待判</td><td class="p-受限">受限</td><td class="p-待判">待判</td></tr>
+          <tr><th>不通过</th><td class="p-受限">受限</td><td class="p-受限">受限</td><td class="p-受限">受限</td><td class="p-受限">受限</td></tr>
+        </tbody>
+      </table>
+      <p>这张表是单调的：任何一项输入变好，结论都不会变差。12 格和所有输入组合都由穷举测试覆盖（tests/test_rating_exhaustive.py）。</p>
+    </section>
+
+    <section id="m-evidence" class="panel">
+      <h2>证据分级</h2>
+      <p>对"现状基准、G1、G2、G3"四项，各自按证据分类：</p>
+      <table class="doc-table">
+        <thead><tr><th>证据类别</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>现行匹配</td><td>现行有效，且与本项目匹配（例如中试实测、接收方书面确认）</td></tr>
+          <tr><td>可定位</td><td>有可定位的出处，但缺关键条件（例如环评规划值、2023 年的样品）</td></tr>
+          <tr><td>假设</td><td>只有类比、假设或模拟数据</td></tr>
+          <tr><td>无</td><td>没有证据</td></tr>
+        </tbody>
+      </table>
+      <p>汇总为证据充分度，也就是证据柱填到的刻度：</p>
+      <ul>
+        <li>现状基准为"无"：<b class="ev-不足">不足</b></li>
+        <li>四项全是"现行匹配"：<b class="ev-充分">充分</b></li>
+        <li>至少两项是"现行匹配"或"可定位"：<b>部分</b></li>
+        <li>其他：<b class="ev-不足">不足</b></li>
+      </ul>
+      <p class="meta">每个数字另有来源类别：检测单实测、公开文件、公共资源数据推断、中试实测、模拟数据、假设、情景预测。在项目页点开任意数字可以看到。</p>
+    </section>
+
+    <section id="m-order" class="panel">
+      <h2>核实顺序：按对结论的影响排序</h2>
+      <ol class="steps">
+        <li>列出还没固定的碳参数选项（干化热源类型、被替代燃料）。</li>
+        <li>对每一项，取它被固定为各个可能值时区间宽度的最大值（最坏情况），与当前宽度比较，算出能缩小多少。</li>
+        <li>缩小最多的一项就是首项任务，并给出明确对象。</li>
+        <li>其余待核的门槛项排在后面，作为第 2、3 项任务。</li>
+        <li>门槛项不满足时，首项任务改为对应的试验建议（例如 B′ 掺配试验）。</li>
+      </ol>
+      <p>这份任务清单就是中试方案：基地按清单做中试，把实测结果回填，证据升为"现行匹配"，碳区间收窄。</p>
+      <div id="spiral-live" class="placeholder">读取富阳项目的计算结果</div>
+    </section>
+
+    <section id="m-carbon" class="panel">
+      <h2>碳核算公式（每吨进厂湿泥，路线 B 相对现状 A）</h2>
+      <p>A 和 B 都包含"压滤到 55%"，这部分排放相互抵消，不计。</p>
+      <pre class="formula">ΔE = 燃料替代减排 − 干化热源排放 − 干化用电排放 − 基准焚烧发电抵扣
+
+燃料替代减排     = p(10%) × LHV(10%) × EF_被替代燃料
+干化热源排放     = 蒸发水量 × 2.26 × k × EF_热源          （余热时 EF = 0）
+干化用电排放     = 蒸发水量 × e_dry ÷ 1000 × EF_电网
+基准焚烧发电抵扣 = p(55%) × LHV(55%) ÷ 3.6 × η_e × EF_电网</pre>
+      <ul>
+        <li>p(x)：干化或压滤到含水率 x 后的产品质量；LHV(x)：对应的低位热值。由检测单按公开物理公式计算。</li>
+        <li>区间计算：对所有参数的取值范围做全组合（角点），取最小值和最大值。公式对每个参数单调，角点组合就能覆盖极值。</li>
+        <li>中试回填后，实测参数由范围变为点值，区间随之收窄。</li>
+      </ul>
+      <div id="methodology"></div>
+    </section>
+
+    <section id="m-params" class="panel">
+      <h2>参数表</h2>
+      <p class="meta">直接读取 data/params/carbon.json；代码里不写死任何碳参数。</p>
+      <div id="param-table" class="placeholder">读取参数</div>
+    </section>
+
+    <section id="m-channels" class="panel">
+      <h2>变现通道（只输出标签，不输出金额）</h2>
+      <table class="doc-table">
+        <thead><tr><th>通道</th><th>什么时候显示</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>控排企业燃料替代</td><td>候选买方属于全国碳市场覆盖行业<span id="ets-sectors"></span></td><td>生物质燃料的 CO2 记为 0，可以减少买方的履约排放。污泥燃料按固废管理时，在买方核算中能否按生物质计，标"待核"</td></tr>
+          <tr><td>绿色金融披露</td><td>总是显示</td><td>绿色信贷、碳减排支持工具需要项目给出减排量</td></tr>
+          <tr><td>CCER</td><td>显示为"暂无适用方法学"</td><td>已发布和征求意见的方法学中没有污泥类</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="m-models" class="panel">
+      <h2>数据分级与模型部署</h2>
+      <p>数据按级别分两轨处理。两条轨道里的模型都只负责读文件、编排查询和解释结果，不负责算数；数值、档位和碳核算全部由规则引擎计算。</p>
+      <table class="doc-table">
+        <thead><tr><th>数据级别</th><th>例子</th><th>由谁处理</th><th>部署位置</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>公共资源数据中的开放部分、公开文件</td><td>开放表、环评、排放因子</td><td><span class="track">通用大模型</span></td><td>云端</td><td>演示中使用，路演走离线回放</td></tr>
+          <tr><td>受限公共资源数据、基地非公开数据</td><td>焚烧厂运行信息、委托方检测单、中试实测</td><td><span class="track track-domain">域内小模型</span>（约 8B，开源，可私有化部署）</td><td>可信数据空间、政务云或基地内网</td><td><span class="cat-badge">规划中</span></td></tr>
+        </tbody>
+      </table>
+      <ul class="steps">
+        <li><b>受限数据不出域。</b>受限公共资源数据和基地非公开数据只在可信数据空间、政务云或基地内网中处理，原始数据不离开所在环境。</li>
+        <li><b>开发用模拟数据，一键转生产。</b>开发期按数据字典字段生成模拟数据（页面上标"模拟数据"）；代码经"一键转生产"在生产空间运行，人看不到生产数据，代码可以调用。</li>
+        <li><b>计算引擎可以整体部署进可信数据空间。</b>规则引擎是纯规则、零外部依赖，不需要联网，也不需要大模型。</li>
+        <li><b>页面上的轨道标注。</b>每次 AI 处理的结果旁都标明是哪一轨，例如<span class="track">通用大模型处理（公开文件）</span>。演示中用到模拟受限数据的环节标<span class="track track-domain">生产环境由域内小模型处理</span>。</li>
+        <li><b>域内小模型目前是规划，没有训练，也没有部署。</b>它只负责读和讲，不负责算数，以后用经授权的报告在域内微调，不影响结论的可复核性。</li>
+      </ul>
+    </section>
+    <footer id="disclaimer" class="disclaimers"></footer>
+  </div>
+</template>
+
+<!-- 数据来源（原 sources.html） -->
+<template id="tpl-sources">
+  <div class="doc">
+    <div class="page-head"><div>
+      <h1>数据来源</h1>
+      <p>用到的每一份文件和每一张数据表：编码、是否开放、富阳子集多少行、怎么处理。受限表在比赛阶段只用字段结构，数据为模拟，逐条标注。</p>
+    </div></div>
+
+    <section class="panel">
+      <h2>来源类别</h2>
+      <p class="meta">页面上每个数字都标了下面七类之一，点开数字可以看到出处和原文引文。颜色与证据柱一致。</p>
+      <dl class="legend">
+        <dt><span class="tag tag-检测单实测">检测单实测</span></dt><dd>第三方检测机构出具的检测报告中的实测值，以及由它按公开公式算出的量</dd>
+        <dt><span class="tag tag-公开文件">公开文件</span></dt><dd>环评报告、政府公告等公开发布的文件，带页码和原文引文</dd>
+        <dt><span class="tag tag-公共数据推断">公共资源数据推断</span></dt><dd>从浙江省数据开放平台下载的真实数据，经筛选、关联后推断（例如按行业代码判断是否属于控排行业）</dd>
+        <dt><span class="tag tag-中试实测">中试实测</span></dt><dd>中试基地按核实任务做中试后回填的实测结果。本演示中全部为示例数据，不是真实中试结果</dd>
+        <dt><span class="tag tag-模拟数据">模拟数据</span></dt><dd>受限表：按数据字典的真实字段生成，<b>不是真实记录</b>。正式使用时通过公共数据授权运营渠道申请</dd>
+        <dt><span class="tag tag-假设">假设</span></dt><dd>类比或假设的参数范围，标"待专家校准"</dd>
+        <dt><span class="tag tag-情景预测">情景预测</span></dt><dd>切换情景后被覆盖的值，以及由它推出的结果</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>数据集清单</h2>
+      <div id="sources" class="placeholder">读取数据来源</div>
+    </section>
+
+    <section id="product" class="panel">
+      <h2>衍生数据产品：按批次积累的"泥质、路线、碳减排"记录</h2>
+      <p class="lead">每评估一批污泥，就留下一条结构化记录。原始数据里没有的路线评级、碳减排区间和核实结论，是这条记录的核心。银行和投资方通过开放接口调用。</p>
+      <div class="product-grid">
+        <div>
+          <h3>一条记录有哪些字段</h3>
+          <table class="doc-table">
+            <thead><tr><th>分组</th><th>字段</th></tr></thead>
+            <tbody>
+              <tr><td>批次标识</td><td>样品编号、地区（区划码）、检测机构、检测日期、运行编号 run_id、规则版本、参数版本</td></tr>
+              <tr><td>泥质</td><td>含水率、灰分、挥发分、固定碳、干基高位热值、湿基低位热值、元素（C、H、O、N、S、Cl）、pH、氟、浸出浓度；未知、未检出、零分开记录</td></tr>
+              <tr><td>现状基准</td><td>处置路径、接收方、接收含水率、证据类别</td></tr>
+              <tr><td>路线评级</td><td>候选路线、门槛三项状态、经济潜力、证据充分度</td></tr>
+              <tr><td>碳减排</td><td>区间（tCO2e/吨湿泥）、价值判断、已固定的参数、年化值（情景预测）、变现通道标签；不含任何金额</td></tr>
+              <tr><td>核实闭环</td><td>首项核实任务、核实对象、中试回填（时间、结论、证据类别变化）、报告签发状态</td></tr>
+            </tbody>
+          </table>
+          <p class="meta">每个字段都带来源类别和出处，和项目页上的数字一一对应。</p>
+        </div>
+        <div>
+          <h3>怎么加工</h3>
+          <ol class="steps">
+            <li><b>抽取</b>：AI 从检测单和公开文件中抽取字段，每个字段带原文位置。</li>
+            <li><b>关联</b>：按地区调用公共资源数据（环评、焚烧厂名录、排污许可、锅炉登记），找出现状基准和候选对象。</li>
+            <li><b>计算</b>：用公开的物理公式和碳核算公式算出热值、蒸发量、碳区间；参数公开、带版本。</li>
+            <li><b>判定</b>：按公开的评级规则得出门槛、经济潜力、证据充分度和首项任务。</li>
+            <li><b>回填</b>：中试实测结果回填后，证据类别升级，区间收窄，审核专家签发终评。</li>
+            <li><b>汇总脱敏</b>：对外只提供按地区和类别汇总、脱敏后的指标。</li>
+          </ol>
+        </div>
+      </div>
+      <h3>为什么属于可确权的衍生数据</h3>
+      <ul class="reasons">
+        <li><b>来源合法、可追溯。</b>检测单来自委托方授权或公开文件，开放数据有明确的数据集编码，受限数据走授权运营渠道；每个字段都标了来源类别。</li>
+        <li><b>经过实质性加工。</b>原始检测单和开放数据里没有路线评级、碳减排区间和核实结论，这些是经过公式、规则和核实形成的新数据。</li>
+        <li><b>加工过程可复现。</b>运行编号由输入的哈希生成，规则和参数都有版本，同一输入结果相同，能说清这批数据由谁、用什么方法加工而来。</li>
+        <li><b>不含个人信息。</b>企业信息只用公开登记信息；对外只提供汇总、脱敏后的指标。</li>
+      </ul>
+      <p class="meta">目前只有富阳一批真实项目，工作台里的其他项目是示例。正式积累从中试基地的检测和中试服务开始。</p>
+    </section>
+  </div>
+</template>
+
+<script src="common.js"></script>
+<script src="shell.js"></script>
+<script src="project.js"></script>
+<script src="categories.js"></script>
+<script src="views.js"></script>
+<script src="method.js"></script>
+<script src="sources.js"></script>
+<script>startApp();</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面自检 | 循证·固废资源化评估平台</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { padding: 24px 32px; }
+  #frame { width: 1280px; height: 800px; border: 1px solid var(--line); background: #fff; display: block; margin-top: 16px; }
+  .ok { color: var(--green); font-weight: 600; } .bad { color: var(--red); font-weight: 600; }
+  td.hit { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>页面自检</h1>
+<p>开发用：按 4 个角色、各自能进的全部页面和项目的 5 个标签页，在几种演示进度下逐页打开，检查页面文字里有没有
+  “[object”“undefined”“NaN”“null”“Infinity”，并记录脚本报错；第一页另检查数字格式（整数末尾的 0 不能被去掉）。开放接口页里有意展示的 JSON 返回示例（代码块）不检查。</p>
+<p>会改写本标签页的 sessionStorage（角色和演示进度）。跑完后从登录页重新进入即可。</p>
+<button id="run" type="button">开始自检</button>
+<p id="summary" aria-live="polite"></p>
+<table id="result"><thead><tr><th>结果</th><th>角色</th><th>演示进度</th><th>页面</th><th>发现</th></tr></thead><tbody></tbody></table>
+<iframe id="frame" title="被检查的页面"></iframe>
+<script>
+// 被检查的页面和进度。进度直接写 sessionStorage，与 project.js 的 PS_KEY 一致。
+const PID = "FY-2023-03-17";
+const TABS = ["sheet", "initial", "pilot", "final", "report"].map((t) => `project/${PID}/${t}`);
+const ROUTES = {
+  assessor: ["workbench", "reports", "categories", "method", "sources", ...TABS],
+  reviewer: ["workbench", "reports", "categories", "method", "sources", ...TABS],
+  client: ["reports", `project/${PID}/report`],
+  api: ["api"],
+};
+const STATES = {
+  "只有检测单": { stage: "sheet_only" },
+  "已调用公共资源数据": { stage: "with_public" },
+  "加敏感性情景 S2、S3": { stage: "with_public", sens: ["S2_BUYER_LHV_MIN", "S3_WASTE_HEAT_CONFIRMED"] },
+  "已录入中试结果、已提交": { stage: "with_public", pilot: true, submitted: true },
+  "已签发": { stage: "with_public", pilot: true, submitted: true, signed: true },
+};
+const BAD = /\[object|undefined|NaN|\bnull\b|Infinity/g;
+const frame = document.getElementById("frame");
+const tbody = document.querySelector("#result tbody");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function load(src) {
+  return new Promise((resolve) => {
+    const errors = [];
+    frame.onload = () => {
+      const w = frame.contentWindow;
+      w.addEventListener("error", (e) => errors.push(e.message));
+      w.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason && e.reason.message || e.reason)));
+      resolve(errors);
+    };
+    frame.src = src;
+  });
+}
+
+// 等页面渲染完：#view 里不再是"加载中"，再多等一会儿让异步取数落定
+async function settle() {
+  for (let i = 0; i < 60; i++) {
+    const v = frame.contentDocument && frame.contentDocument.getElementById("view");
+    if (!v || !/^\s*加载中\s*$/.test(v.innerText)) break;
+    await sleep(100);
+  }
+  await sleep(500);
+}
+
+function scan() {
+  const doc = frame.contentDocument;
+  const body = doc.body.cloneNode(true);
+  body.querySelectorAll("pre.code-block, script, template").forEach((e) => e.remove());
+  const text = body.innerText || body.textContent;
+  const hits = [];
+  for (const m of text.matchAll(BAD)) hits.push(text.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24).replace(/\s+/g, " "));
+  // 属性里也查一遍（title、aria-label、value）
+  body.querySelectorAll("[title],[aria-label],input[value]").forEach((e) => {
+    for (const a of ["title", "aria-label", "value"]) {
+      const v = e.getAttribute(a);
+      if (v && BAD.test(v)) hits.push(`${a}="${v.slice(0, 60)}"`);
+      BAD.lastIndex = 0;
+    }
+  });
+  return hits;
+}
+
+// 数字格式：整数的末尾 0 不能被去掉（曾把年化 1830 显示成 183）
+function checkFmt(win) {
+  const fmt = win.eval("fmt"); // 顶层 const 不挂在 window 上，只能这样取
+  const cases = [[1830.075, 0, "1830"], [50, 0, "50"], [100, 0, "100"], [0, 0, "0"], [0.1003, 3, "0.1"], [-0.0908, 3, "-0.091"], [null, 3, "未知"]];
+  return cases.filter(([x, d, e]) => fmt(x, d) !== e).map(([x, d, e]) => `fmt(${x}, ${d}) 得到 ${fmt(x, d)}，应为 ${e}`);
+}
+
+function row(ok, role, state, route, detail) {
+  tbody.append(Object.assign(document.createElement("tr"), {
+    innerHTML: `<td class="${ok ? "ok" : "bad"}">${ok ? "通过" : "有问题"}</td><td>${role}</td><td>${state}</td><td>#/${route}</td><td class="hit"></td>`,
+  }));
+  tbody.lastElementChild.querySelector(".hit").textContent = detail;
+}
+
+document.getElementById("run").addEventListener("click", () => runAll().catch((e) => {
+  // 自检本身出错也要显示出来，不能静默卡住
+  document.getElementById("summary").textContent = "自检中断：" + e.message;
+  document.body.dataset.done = "bad";
+}));
+
+async function runAll() {
+  tbody.replaceChildren();
+  let n = 0, bad = 0;
+  // 登录页
+  await load("login.html"); await settle();
+  const lh = scan(); n++; if (lh.length) bad++;
+  row(!lh.length, "—", "—", "login.html", lh.join(" ｜ "));
+  for (const [state, ps] of Object.entries(STATES)) {
+    for (const [role, routes] of Object.entries(ROUTES)) {
+      for (const route of routes) {
+        sessionStorage.setItem("proj:" + PID, JSON.stringify(ps));
+        // 每次加一个不同的查询参数：只有 hash 不同时 iframe 只做页内跳转，不会触发 load
+        const errors = await load(`app.html?role=${role}&check=${n}#/${route}`);
+        await settle();
+        const hits = scan();
+        const landed = frame.contentWindow.location.hash.replace(/^#\//, "");
+        const problems = [...hits, ...errors.map((e) => "脚本报错：" + e), ...(n === 1 ? checkFmt(frame.contentWindow) : [])];
+        n++; if (problems.length) bad++;
+        row(!problems.length, role, state, route + (landed !== route ? `（跳到 #/${landed}）` : ""), problems.join(" ｜ "));
+        document.getElementById("summary").textContent = `已检查 ${n} 页，有问题 ${bad} 页`;
+      }
+    }
+  }
+  document.getElementById("summary").textContent = `完成：共检查 ${n} 页，有问题 ${bad} 页。`;
+  document.body.dataset.done = bad ? "bad" : "ok";
+}
+</script>
+</body>
+</html>

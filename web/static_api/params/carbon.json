@@ -1,0 +1,109 @@
+{
+ "version": "carbon-v0.1",
+ "methodology": {
+  "accounting_frame": "T/CMSS 0021-2025《城镇污泥处理处置温室气体排放核算指南》（2025-10-31 发布实施）。原文尚未取得，本模块按 IPCC 通用做法实现，待取得原文后核对",
+  "ccer": "截至 2026 年 10 月，已发布和征求意见的 CCER 方法学中没有污泥处理类，碳减排量暂不能签发为 CCER",
+  "biogenic_co2": "污泥碳为生物质碳，燃烧 CO2 记 0",
+  "n2o": "两条路线都燃烧同一批污泥，视为抵消；列为敏感项"
+ },
+ "params": {
+  "ef_grid_tco2_per_mwh": {
+   "value": 0.55,
+   "range": [
+    0.55,
+    0.55
+   ],
+   "unit": "tCO2/MWh",
+   "source": "生态环境部、国家统计局《关于发布2023年电力二氧化碳排放因子的公告》（公告〔2025〕47号）华东区域",
+   "status": "官方",
+   "category": "公开文件"
+  },
+  "ef_coal_tco2_per_gj": {
+   "value": 0.0946,
+   "range": [
+    0.0946,
+    0.0946
+   ],
+   "unit": "tCO2/GJ",
+   "source": "IPCC 2006 Vol.2 Table 1.4 其他烟煤默认值 94.6 t/TJ",
+   "status": "国际默认",
+   "category": "公开文件"
+  },
+  "ef_gas_tco2_per_gj": {
+   "value": 0.0561,
+   "range": [
+    0.0561,
+    0.0561
+   ],
+   "unit": "tCO2/GJ",
+   "source": "IPCC 2006 Vol.2 Table 1.4 天然气默认值 56.1 t/TJ",
+   "status": "国际默认",
+   "category": "公开文件"
+  },
+  "drying_k": {
+   "value": 1.8,
+   "range": [
+    1.3,
+    1.8
+   ],
+   "unit": "-",
+   "source": "1.8：日本松山实证；1.3：假设下限",
+   "status": "待专家校准",
+   "category": "假设"
+  },
+  "drying_kwh_per_t_water": {
+   "value": 75,
+   "range": [
+    50,
+    100
+   ],
+   "unit": "kWh/t 蒸发水",
+   "source": "假设",
+   "status": "待专家校准",
+   "category": "假设"
+  },
+  "incinerator_eta_e": {
+   "value": 0.22,
+   "range": [
+    0.2,
+    0.25
+   ],
+   "unit": "-",
+   "source": "假设：生活垃圾焚烧厂发电效率常见范围",
+   "status": "待核",
+   "category": "假设"
+  }
+ },
+ "choices": {
+  "heat_source": {
+   "options": {
+    "余热": 0.0,
+    "天然气": "ef_gas_tco2_per_gj",
+    "燃煤": "ef_coal_tco2_per_gj"
+   },
+   "default": null,
+   "note": "未固定时取全部选项"
+  },
+  "displaced_fuel": {
+   "options": {
+    "煤": "ef_coal_tco2_per_gj",
+    "天然气": "ef_gas_tco2_per_gj"
+   },
+   "default": null,
+   "note": "未固定时取全部选项"
+  }
+ },
+ "ets_sectors": [
+  "发电",
+  "钢铁",
+  "水泥",
+  "铝冶炼"
+ ],
+ "regional_scale": {
+  "value_t_per_day": 50,
+  "source": "富阳环评：富阳区市政污泥需焚烧 50 吨/日",
+  "status": "含水口径待核",
+  "category": "公开文件"
+ },
+ "disclaimer": "碳减排量为按公开方法估算的核算值，不是经核证的减排量，不能直接用于交易。"
+}
