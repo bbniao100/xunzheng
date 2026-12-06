@@ -1,11 +1,20 @@
-/* 中试基地页（M11）：只在进入 #/site 时加载。配色、字体沿用 style.css 的变量。 */
+/* 中试基地三维（M11，独立页面 factory.html）。配色、字体沿用 style.css 的变量。 */
+.factory-page { min-height: 100vh; display: flex; flex-direction: column; }
+.factory-top { display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: var(--ink); color: #dfe6e8; }
+.factory-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font: 600 18px/1.3 var(--serif); letter-spacing: 0.04em; }
+.factory-brand img { width: 28px; height: 28px; border-radius: 6px; }
+.factory-sep { color: #6f8188; }
+.factory-name { font: 600 18px/1.3 var(--serif); color: #fff; margin: 0; }
+.factory-top .factory-back { margin-left: auto; background: transparent; color: #fff; border-color: #6f8188; }
+.factory-top .factory-back:hover { border-color: #fff; }
+.factory-main { flex: 1; padding: 14px 24px 20px; max-width: 1680px; width: 100%; margin: 0 auto; }
 .site-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .site-tour { display: flex; flex-wrap: wrap; gap: 6px; }
 .site-tour button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .site-toolbar-gap { flex: 1; }
 
 .site-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-.site-stage { position: relative; height: min(72vh, 680px); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+.site-stage { position: relative; height: calc(100vh - 128px); min-height: 460px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   background: linear-gradient(180deg, #f3f5f4 0%, #dce4e5 100%); }
 .site3d, .site3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .site3d canvas { outline: none; cursor: grab; }
@@ -31,15 +40,7 @@
 .site-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .site-fallback { position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0; background: rgba(255, 255, 255, 0.94); color: var(--ink); padding: 8px 12px; border-radius: 6px; border-left: 3px solid var(--amber); }
 
-.site-side { min-width: 0; }
-.site-side > h2 { font-size: 15px; color: var(--muted); font-family: var(--sans); font-weight: 600; margin: 0 0 6px; }
-.site-list { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
-.site-list li + li { border-top: 1px solid var(--line-soft); }
-.site-list a { display: grid; grid-template-columns: 10px 26px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; color: var(--ink); text-decoration: none; font-size: 15px; }
-.site-list a .meta { margin: 0; font-size: 13px; }
-.site-list a:hover { background: #f7f9f8; }
-.site-list li.on a { background: #eef2f1; font-weight: 600; }
-.site-list .num { color: var(--muted); font-size: 13px; }
+.site-side { min-width: 0; max-height: calc(100vh - 128px); overflow-y: auto; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 
 .site-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 14px 16px; }
@@ -61,4 +62,5 @@
 @media (max-width: 1100px) {
   .site-layout { grid-template-columns: 1fr; }
   .site-stage { height: 56vh; }
+  .site-side { max-height: none; }
 }

@@ -15,7 +15,7 @@
 </head>
 <body>
 <h1>页面自检</h1>
-<p>开发用：按 4 个角色、各自能进的全部页面（含中试基地页的工位面板）和项目的 5 个标签页，在几种演示进度下逐页打开，检查页面文字里有没有
+<p>开发用：按 4 个角色、各自能进的全部页面和项目的 5 个标签页（旧外壳 app.html），以及独立的中试基地三维页 factory.html 的工位面板，在几种演示进度下逐页打开，检查页面文字里有没有
   “[object”“undefined”“NaN”“null”“Infinity”，并记录脚本报错；第一页另检查数字格式（整数末尾的 0 不能被去掉）；
   最后在终评页滚到敏感性分析、勾选情景，检查滚动位置没有跳回顶部。开放接口页里有意展示的 JSON 返回示例（代码块）不检查。</p>
 <p>会改写本标签页的 sessionStorage（角色和演示进度）。跑完后从登录页重新进入即可。</p>
@@ -28,8 +28,8 @@
 const PID = "FY-2023-03-17";
 const TABS = ["sheet", "initial", "pilot", "final", "report"].map((t) => `project/${PID}/${t}`);
 const ROUTES = {
-  assessor: ["workbench", "reports", "categories", "method", "sources", "site", "site/press", ...TABS],
-  reviewer: ["workbench", "reports", "categories", "method", "sources", "site", "site/dispatch", ...TABS],
+  assessor: ["workbench", "reports", "categories", "method", "sources", ...TABS],
+  reviewer: ["workbench", "reports", "categories", "method", "sources", ...TABS],
   client: ["reports", `project/${PID}/report`],
   api: ["api"],
 };
@@ -73,7 +73,7 @@ async function settle() {
 function scan() {
   const doc = frame.contentDocument;
   const body = doc.body.cloneNode(true);
-  // 中试基地页的三维画布（含画布上的工位标签）不查，只查工位面板
+  // 中试基地三维页（factory.html）的三维画布和画布上的工位标签不查，只查工位面板
   body.querySelectorAll("pre.code-block, script, template, .site3d").forEach((e) => e.remove());
   const text = body.innerText || body.textContent;
   const hits = [];
@@ -149,6 +149,16 @@ async function runAll() {
   await load("login.html"); await settle();
   const lh = scan(); n++; if (lh.length) bad++;
   row(!lh.length, "—", "—", "login.html", lh.join(" ｜ "));
+  // 中试基地三维（独立页面）：总览和 5 个工位的面板。等工位卡片出来再查
+  for (const hash of ["factory", "sample", "weighbridge", "receiving", "press", "dispatch"]) {
+    const errors = await load(`factory.html?check=${n}#${hash}`);
+    for (let i = 0; i < 60 && !frame.contentDocument.querySelector(".site-card"); i++) await sleep(100);
+    await sleep(300);
+    const problems = [...scan(), ...errors.map((e) => "脚本报错：" + e)];
+    if (!frame.contentDocument.querySelector(".site-card")) problems.push("没有出现工位卡片");
+    n++; if (problems.length) bad++;
+    row(!problems.length, "—", "—", `factory.html#${hash}`, problems.join(" ｜ "));
+  }
   for (const [state, ps] of Object.entries(STATES)) {
     for (const [role, routes] of Object.entries(ROUTES)) {
       for (const route of routes) {

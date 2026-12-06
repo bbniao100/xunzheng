@@ -2,15 +2,14 @@
 // 角色存在 URL 参数 ?role= 和 sessionStorage 里，刷新后不丢失。
 const PROJECT_ID = "FY-2023-03-17";
 const ROLES = {
-  assessor: { name: "基地评估员", home: "#/workbench", nav: ["workbench", "project", "site", "reports", "categories", "method", "sources"] },
-  reviewer: { name: "审核专家", home: "#/workbench", nav: ["workbench", "project", "site", "reports", "categories", "method", "sources"] },
+  assessor: { name: "基地评估员", home: "#/workbench", nav: ["workbench", "project", "reports", "categories", "method", "sources"] },
+  reviewer: { name: "审核专家", home: "#/workbench", nav: ["workbench", "project", "reports", "categories", "method", "sources"] },
   client: { name: "委托方", home: "#/reports", nav: ["reports"] },
   api: { name: "接口用户", home: "#/api", nav: ["api"] },
 };
 const NAV = {
   workbench: ["工作台", "#/workbench"],
   project: ["项目", `#/project/${PROJECT_ID}/sheet`],
-  site: ["中试基地", "#/site"],
   reports: ["报告中心", "#/reports"],
   categories: ["品类模块", "#/categories"],
   method: ["评级方法", "#/method"],
@@ -86,7 +85,6 @@ const rerender = () => route();
 const VIEWS = {
   workbench: (root) => viewWorkbench(root),
   project: (root, args) => viewProject(root, args),
-  site: (root, args) => viewSite(root, args),
   reports: (root) => viewReports(root),
   categories: (root) => viewCategories(root),
   method: (root) => viewMethod(root),

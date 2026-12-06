@@ -15,6 +15,20 @@ def _digest(root: Path) -> dict:
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*.json"))}
 
 
+class TestReleaseScan(unittest.TestCase):
+    @unittest.skipUnless((config.ROOT / "scripts/build_dist.py").exists(), "开发仓库发布检查")
+    def test_mask_class_does_not_hide_a_key_on_the_same_line(self):
+        from scripts.build_dist import scan
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "bundle.js"
+            css = '"mask-image-linear-from-color"'
+            path.write_text(css)
+            self.assertEqual(scan(root), [])
+            path.write_text(css + ', "' + "sk-" + "test" * 7 + '"')
+            self.assertEqual([hit[2] for hit in scan(root)], ["密钥"])
+
+
 class TestExportStatic(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

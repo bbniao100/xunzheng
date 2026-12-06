@@ -4,3 +4,13 @@ __pycache__/
 .DS_Store
 data/runtime/
 # 注意：data/llm_cache/ 要提交，它是离线回放的依据
+
+node_modules/
+.env.*
+!.env.example
+output/
+*.log
+.codex/
+.claude/settings.local.json
+.claude/projects/
+.claude/transcripts/

@@ -41,6 +41,14 @@ class TestServer(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("循证".encode("utf-8"), body)   # 产品已更名；index.html 现在是跳转页
 
+    def test_workbench_and_docs_entrypoints(self):
+        status, entry = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"assets/workbench/main.js", entry)
+        status, docs = self.get("/api-docs/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'<base href="../"', docs)
+
     def test_sample(self):
         status, body = self.get("/api/samples/FY-2023-03-17")
         self.assertEqual(json.loads(body)["moisture_pct"], 70.24)
@@ -69,21 +77,26 @@ class TestServer(unittest.TestCase):
             self.get("/../AGENTS.md")
         self.assertIn(ctx.exception.code, (403, 404))  # 防止被代理的 502 误判为通过
 
-    def test_site_3d_resources_local(self):
-        """M11 中试基地页：three.js 走本地 vendor（断网可用），importmap 和各模块 import 的文件都能取到，模型和海报图都在。"""
+    def test_factory_3d_resources_local(self):
+        """M11 中试基地三维（独立页面 factory.html）：three.js 走本地 vendor（断网可用），importmap 和各模块 import 的文件都能取到，
+        模型和海报图都在；不再引用团队旧三维页的文件。"""
         import re
-        _, html = self.get("/app.html")
+        _, html = self.get("/factory.html")
         imports = json.loads(re.search(rb'<script type="importmap">(.*?)</script>', html, re.S).group(1))["imports"]
         self.assertFalse([v for v in imports.values() if "//" in v], "importmap 不能指向网络地址")
         self.assertEqual(self.get("/" + imports["three"].lstrip("./"))[0], 200)
         addons = imports["three/addons/"].lstrip("./")
-        _, site3d = self.get("/site3d.js")
-        for spec in re.findall(rb'from "([^"]+)"', site3d):
+        _, scene = self.get("/factory3d.js")
+        for spec in re.findall(rb'from "([^"]+)"', scene):
             spec = spec.decode()
             path = imports[spec] if spec in imports else spec.replace("three/addons/", addons)
             self.assertEqual(self.get("/" + path.lstrip("./"))[0], 200, spec)
-        for path in ("/assets/pilot-factory.glb", "/assets/site-poster.jpg", "/site.js", "/site.css"):
+        for path in ("/assets/pilot-factory.glb", "/assets/site-poster.jpg", "/factory.js", "/factory.css", "/common.js"):
             self.assertEqual(self.get(path)[0], 200, path)
+        self.assertIn("返回项目工作台".encode("utf-8"), html)
+        self.assertNotRegex(html, rb"studio\.(js|css)|fuyang\.glb")
+        _, entry = self.get("/index.html")
+        self.assertIn(b'location.replace("factory.html#factory")', entry)   # index.html#factory 仍跳到本页
 
 
 class TestReplay(unittest.TestCase):

@@ -28,6 +28,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, path: str) -> None:
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
+        if rel == "api-docs/":
+            rel = "api-docs/index.html"
         target = (config.WEB / rel).resolve()
         if config.WEB.resolve() not in target.parents and target != config.WEB.resolve() / "index.html":
             return self._json(403, {"error": "forbidden"})
@@ -96,6 +98,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=config.PORT)
     args = ap.parse_args()
+    # A source checkout omits generated fixtures; the compiled frontend reads the replay export.
+    if config.LLM_MODE == "replay" and not (config.WEB / "static_api" / "sources.json").is_file():
+        from app.export_static import export
+        export()
     srv = make_server(args.port)
     print(f"循证·固废资源化评估平台：http://127.0.0.1:{args.port}  （LLM 模式：{config.LLM_MODE}）  Ctrl+C 退出")
     try:

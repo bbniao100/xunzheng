@@ -399,8 +399,7 @@ async function tabSheet(ps, res, sample) {
       ai ? h("p", { class: "meta" }, `${ai.label}：读取 ${ai.source}。AI 只抽取字段并给出原文位置，与人工摘录逐项比对；所有数字由规则引擎计算。`) : null,
       fieldTable),
     explainPanel(sheetRes.ai && sheetRes.ai.explain, "AI 解释：只有检测单时的结论", RESTRICTED_SHEET),
-    h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: tabHref("initial") }, "打开初评"),
-      can("assessor", "reviewer") ? h("a", { class: "btn btn-line", href: "#/site/sample" }, "在中试基地中查看取样位置") : null));
+    h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: tabHref("initial") }, "打开初评")));
 }
 
 // ---------- 2 初评 ----------
@@ -570,8 +569,7 @@ async function tabPilot(ps) {
   return h("div", {},
     panel("中试方案：系统给出的核实任务",
       h("p", { class: "lead" }, "任务按对结论的影响排序：先核实对碳区间和评级影响最大的一项。基地按这份清单做中试，再把实测结果回填。"),
-      plan,
-      h("div", { class: "action-bar no-print" }, h("a", { class: "btn btn-line", href: "#/site/press" }, "在中试基地中查看压滤工位"))),
+      plan),
     panel("中试结果回填",
       h("div", { class: "example-band" }, form.note || EXAMPLE_NOTE),
       h("table", { class: "pilot-form", style: "margin-top:12px" },
@@ -679,116 +677,12 @@ async function tabFinal(ps, res) {
 // ---------- 5 报告 ----------
 // 评估单的数据来源清单：按来源文件或数据表合并（同一份环评的多处页码并成一行，"；""+"连接的多张表拆开去重），
 // 中试回填各项并成一行。来源类别优先取证据的类别；只有查询用到、没有证据引用的来源才用查询的类别。只做显示上的合并。
-function reportSources(res) {
-  const map = new Map();
-  const pilot = [];
-  const add = (part, cat, fromEvidence) => {
-    let name = part.trim();
-    if (!name) return;
-    const tables = [...name.matchAll(/表\s*([\d.\-]+)/g)].map((m) => "表 " + m[1]);
-    const pages = [...name.matchAll(/第\s*(\d+)\s*页/g)].map((m) => Number(m[1]));
-    name = name.replace(/[，,]?\s*(表\s*[\d.\-]+[，,]?\s*)?PDF\s*第\s*\d+\s*页$/, "").trim();
-    if (!map.has(name)) map.set(name, { name, cats: new Set(), tables: new Set(), pages: new Set() });
-    const g = map.get(name);
-    if (fromEvidence || !g.cats.size) g.cats.add(cat);
-    tables.forEach((t) => g.tables.add(t));
-    pages.forEach((n) => g.pages.add(n));
-  };
-  const split = (ref) => ref.split(/[；;]|\s*\+\s*/);
-  res.evidence.forEach((e) => (e.category === "中试实测" ? pilot.push(e.ref.split(/[：:]/)[0]) : split(e.ref).forEach((p) => add(p, e.category, true))));
-  res.tool_calls.forEach((t) => split(t.dataset).forEach((p) => add(p, t.source_category, false)));
-  const groups = [...map.values()].map((g) => {
-    const pages = [...g.pages].sort((a, b) => a - b);
-    const where = [[...g.tables].join("、"), pages.length ? `PDF 第 ${pages.join("、")} 页` : ""].filter(Boolean).join("；");
-    return { ...g, where };
-  });
-  return { groups, pilot: [...new Set(pilot)] };
-}
-
-function renderReport(res, ps, sample, status) {
-  const bl = res.baseline;
-  const sec = (title, ...body) => h("section", { class: "r-sec" }, h("h3", {}, title), ...body);
-  const pilot = (res.scenarios || []).includes(SCN.S4);
-  const rating = h("table", {},
-    h("thead", {}, h("tr", {}, ["路线", "门槛", "经济潜力", "证据充分度", "碳减排（相对 A）"].map((t) => h("th", {}, t)))),
-    h("tbody", {},
-      h("tr", { class: "r-baseline" }, h("td", {}, "A 现状基准"), h("td", { colspan: 3 }, bl.name),
-        h("td", {}, "比较起点（证据：" + bl.evidence_kind + "）")),
-      res.routes.map((r) => h("tr", {},
-        h("td", {}, `${r.id} ${r.name}`, r.is_scenario_prediction ? [" ", tag("情景预测")] : null),
-        h("td", {}, r.gate.result), h("td", { class: "r-pot" }, r.potential), h("td", {}, r.evidence_level),
-        h("td", { class: "num" }, carbonText(r.carbon))))));
-
-  const gaps = res.routes.map((r) => h("table", { class: "r-gaps" },
-    h("thead", {}, h("tr", {}, ["项目", "状态", "证据类别", "说明"].map((t) => h("th", {}, t)))),
-    h("tbody", {},
-      h("tr", {}, h("td", {}, "现状基准"), h("td", {}, bl.route_id ? "已定位" : "未知"), h("td", {}, bl.evidence_kind), h("td", {}, bl.name)),
-      Object.entries(r.gate.items).map(([k, it]) => h("tr", { class: "st-" + it.status },
-        h("td", {}, `${k} ${GATE_LABEL[k] || ""}`), h("td", {}, it.status),
-        h("td", {}, (r.gate.evidence_kinds || {})[k] || "—"), h("td", {}, it.reason))),
-      Object.entries(r.carbon.fixed || {}).map(([k, v]) => h("tr", { class: v ? "" : "st-待核" },
-        h("td", {}, FIXED_LABEL[k] || k), h("td", {}, v ? "已固定" : "未固定"), h("td", {}, v ? (pilot ? "中试实测" : "情景") : "—"),
-        h("td", {}, v ? v : "碳区间按全部可能取值计算"))))));
-
-  const carbon = res.routes.map((r) => {
-    const c = r.carbon;
-    const lo = valueById(res, "carbon_lo");
-    return h("div", { class: "r-carbon" },
-      h("div", { class: "r-carbon-val" }, `路线 ${r.id}：${carbonText(c)}`, c.interval && lo ? [" ", tag(lo.source.category)] : null),
-      c.interval ? h("div", {}, "结论：", h("b", {}, c.value_class),
-        "　固定参数：", Object.entries(c.fixed).map(([k, v]) => `${FIXED_LABEL[k] || k}=${v ?? "未定"}`).join("，")) : null,
-      annualText(c) ? h("div", {}, "年化：" + annualText(c) + " ", tag(annualCategory(res))) : null,
-      h("div", {}, "变现通道：" + c.channels.join("；")),
-      c.interval && lo ? h("div", { class: "r-small" }, "方法：", lo.source.ref) : null,
-      h("div", { class: "r-small" }, "单位 tCO2e，不含任何金额；核算值，不是经核证的减排量。"));
-  });
-
-  const next = res.routes.map((r) => (r.first_task || r.next_tasks.length
-    ? h("ol", { class: "r-next" },
-      r.first_task ? h("li", { class: "r-first" }, h("b", {}, r.first_task.text), targetText(r.first_task) ? "（对象：" + targetText(r.first_task) + "）" : null) : null,
-      r.next_tasks.map((t) => h("li", {}, t.text, targetText(t) ? "（对象：" + targetText(t) + "）" : null)))
-    : h("p", {}, "没有待核实的项目。")));
-  const sugg = res.suggestions.length ? h("ul", { class: "r-sugg" }, res.suggestions.map((s) =>
-    h("li", {}, s.text, targetText(s) && !s.text.includes(targetText(s)) ? "（对象：" + targetText(s) + "）" : null,
-      s.is_scenario_prediction ? [" ", tag("情景预测")] : null))) : null;
-
-  const src = reportSources(res);
-  const sources = h("ul", { class: "r-sources" },
-    src.groups.map((g) => h("li", {}, [...g.cats].map((c) => [tag(c), " "]), g.name, g.where ? `（${g.where}）` : null)),
-    src.pilot.length ? h("li", {}, tag("中试实测"), " 中试回填（示例数据）：", src.pilot.join("、")) : null);
-
-  const scn = res.scenarios.length ? res.scenarios.map((id) => SCN_LABEL[id] || id).join("；") : "无";
-
-  return h("article", { class: "report", "aria-label": "一页评估单" },
-    h("header", { class: "r-head" },
-      h("div", {}, h("div", { class: "r-brand" }, h("img", { src: "logo.svg", alt: "" }), "循证·固废资源化评估平台"),
-        h("h2", {}, pilot ? "固废资源化路线评估单（终评）" : "固废资源化路线评估单（初评）"),
-        h("div", { class: "r-sub" }, `${sample.source}污泥，样品 ${res.sample_id || PROJECT_ID}；委托方 ${sample.entrusted_by || "未知"}；${sample.lab} ${sample.date} 检测`)),
-      h("dl", { class: "r-meta" },
-        h("dt", {}, "品类"), h("dd", {}, CATEGORY_NAME),
-        h("dt", {}, "报告状态"), h("dd", {}, h("span", { class: "r-status s-" + status }, status)),
-        h("dt", {}, "规则版本"), h("dd", {}, res.rule_version),
-        h("dt", {}, "运行编号"), h("dd", {}, res.run_id),
-        h("dt", {}, "阶段"), h("dd", {}, STAGE_LABEL[res.stage] || res.stage),
-        h("dt", {}, "情景"), h("dd", {}, scn))),
-    h("ul", { class: "r-flags" }, res.flags.map((f) => h("li", {}, f.message))),
-    pilot ? h("p", { class: "r-example" }, "中试回填值均为" + EXAMPLE_NOTE + "。") : null,
-    sec("一、路线评级", rating),
-    h("div", { class: "r-cols" },
-      h("div", {}, sec("二、证据缺口", gaps), sec("三、下一步", next)),
-      h("div", {}, sec("四、碳减排核算", carbon), sugg ? sec("五、检测单与公共资源数据提示", sugg) : null)),
-    sec("六、数据来源清单", sources),
-    h("footer", { class: "r-disc" }, res.disclaimers.map((d) => h("p", {}, d)),
-      h("p", { class: "r-small" }, `规则 ${res.rule_version}，运行编号 ${res.run_id}：由输入哈希生成，同一输入结果相同。来源类别：检测单实测、公开文件、公共资源数据推断、中试实测、模拟数据、假设、情景预测。`),
-      h("p", { class: "r-sign" }, h("span", {}, "出具：", h("b", {}, "富阳固废中试基地"), "（演示）"),
-        h("span", {}, status === "已签发" ? ["签发：", h("b", {}, "审核专家"), "（演示）"] : "未签发"))));
-}
-
 async function tabReport(ps, res, sample) {
   const status = reportStatus(ps, res);
   if (ROLE === "client" && status !== "已签发") {
     return emptyState("这份报告还没有签发。基地签发后，会出现在“我的报告”里。", "#/reports", "返回我的报告");
   }
+  const { renderReport } = await import("./report-template.js");
   const level = (res.routes[0] || {}).evidence_level;
   const why = h("p", { class: "why" });
   const actions = [];
@@ -807,13 +701,13 @@ async function tabReport(ps, res, sample) {
     if (status === "已签发") {
       actions.push(h("button", { type: "button", class: "btn-done", disabled: true }, "已签发"));
     } else {
-      const ok = isFinal(res) && level === "充分";
+      const ok = ps.submitted && isFinal(res) && level === "充分";
       const b = h("button", { type: "button", disabled: !ok }, "签发报告");
-      b.addEventListener("click", () => { const cur = projState(); cur.signed = true; saveProj(cur); CHANGE = null; rerender(); });
+      b.addEventListener("click", () => { const cur = projState(); if (!ok || !cur.submitted || cur.signed) return; cur.signed = true; saveProj(cur); CHANGE = null; rerender(); });
       actions.push(b);
       why.textContent = ok
-        ? (ps.submitted ? "基地已提交审核。" : "基地尚未提交审核，也可以直接签发。") + "签发后，委托方可以在“我的报告”中下载。"
-        : `证据充分度为“${level}”，未达到“充分”，不能签发。需要基地先录入中试结果。`;
+        ? "基地已提交审核。签发后，委托方可以在“我的报告”中下载。"
+        : isFinal(res) && level === "充分" ? "请等待基地评估员提交终评后签发。" : `当前证据充分度为“${level}”。需要基地先完成中试回填与终评。`;
     }
   }
   const pdf = h("button", { type: "button", class: "btn-line" }, "下载 PDF");
@@ -824,7 +718,7 @@ async function tabReport(ps, res, sample) {
       h("div", { class: "state" }, h("span", { class: "state-dot" }), status), actions,
       why.textContent ? why : null,
       h("p", { class: "why" }, "“下载 PDF”会打开浏览器打印，目标选“存储为 PDF”，打印出来是一页 A4。")),
-    h("div", { class: "report-paper" }, renderReport(res, ps, sample, status)));
+    h("div", { class: "report-paper" }, renderReport(res, sample, status)));
 }
 
 // ---------- 入口 ----------

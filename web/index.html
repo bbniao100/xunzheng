@@ -1,11 +1,19 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>循证·固废资源化评估平台</title>
-<meta http-equiv="refresh" content="0; url=login.html">
-<script>location.replace("login.html");</script>
-</head>
-<body><p><a href="login.html">进入循证·固废资源化评估平台</a></p></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      if (location.hash === "#factory") location.replace("factory.html#factory");
+    </script>
+    <title>项目工作台 · 循证</title>
+    <link rel="icon" href="workspace-icon.svg" />
+    <link rel="stylesheet" href="assets/workbench/main.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>请开启 JavaScript 以查看循证项目工作台。</noscript>
+    <script type="module" src="assets/workbench/main.js"></script>
+  </body>
 </html>

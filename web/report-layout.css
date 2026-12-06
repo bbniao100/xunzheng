@@ -1,0 +1,41 @@
+/* ---------- 一页评估单：屏幕预览与打印共用 ---------- */
+.report { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 10mm; background: #fff; box-shadow: 0 4px 20px rgba(29, 42, 48, 0.14);
+  font-size: 8.6pt; line-height: 1.42; color: #111; font-family: var(--sans); }
+.report h2 { margin: 0; font-size: 15pt; letter-spacing: 0.06em; }
+.report h3 { margin: 0 0 3px; font-size: 9.6pt; padding-bottom: 2px; border-bottom: 1.5px solid #111; font-family: var(--serif); }
+.r-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 5px; border-bottom: 3px solid var(--ink); }
+.r-sub { color: #444; margin-top: 2px; }
+.r-meta { display: grid; grid-template-columns: auto auto auto auto; gap: 0 6px; margin: 0; font-size: 8pt; flex: none; width: 96mm; align-content: start; }
+.r-meta dt { color: #555; white-space: nowrap; } .r-meta dd { margin: 0; font-weight: 600; }
+.r-status { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; }
+.r-status.s-已签发 { color: var(--green); } .r-status.s-待签发 { color: var(--cobalt); } .r-status.s-初评草稿 { color: #555; }
+.r-flags { margin: 5px 0; padding-left: 14px; color: var(--red); }
+.r-flags li { margin: 0; }
+.r-sec { margin: 5px 0 0; }
+.r-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.report table { font-size: 8.2pt; }
+.report th, .report td { padding: 2.5px 4px; border-top: 0.5px solid #ccc; border-bottom: 0; }
+.report th { color: #555; font-size: 8pt; }
+.r-baseline td { background: #f1f3f2; }
+.r-gaps td:nth-child(-n+3), .r-gaps th { white-space: nowrap; }
+.report td:first-child { white-space: nowrap; }
+.r-pot { font-weight: 700; font-size: 10pt; }
+.r-gaps tr.st-待核 td:nth-child(2) { color: var(--amber-ink); font-weight: 600; }
+.r-gaps tr.st-不满足 td:nth-child(2) { color: var(--red); font-weight: 600; }
+.r-gaps tr.st-满足 td:nth-child(2) { color: var(--green); font-weight: 600; }
+.r-carbon > div { margin: 1px 0; }
+.r-carbon-val { font-size: 10.5pt; font-weight: 700; font-family: var(--num); }
+.r-small { font-size: 7.4pt; color: #555; }
+.r-next { margin: 0; padding-left: 16px; }
+.r-next li { margin: 1px 0; }
+.r-first { color: var(--ink); }
+.r-sugg { margin: 0; padding-left: 14px; color: #333; }
+.r-sources { margin: 0; padding-left: 14px; font-size: 7.6pt; columns: 2; column-gap: 12px; }
+.r-sources li { break-inside: avoid; margin: 0 0 1px; }
+.report .tag { font-size: 6.8pt; padding: 0 3px; border-left-width: 2px; }
+.r-example { margin: 4px 0 0; padding: 2px 6px; background: var(--gray-bg); border-left: 2px solid var(--gray); font-size: 7.8pt; }
+.r-disc { margin-top: 6px; border: 1.5px solid #111; padding: 4px 8px; }
+.r-disc p { margin: 1px 0; font-weight: 600; }
+.r-disc p.r-small { font-weight: 400; }
+.r-disc p.r-sign { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; font-size: 8pt; font-weight: 400; }
+.r-sign b { font-family: var(--serif); }

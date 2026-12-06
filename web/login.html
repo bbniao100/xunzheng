@@ -1,77 +1,46 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>选择角色进入 | 循证·固废资源化评估平台</title>
-<link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="login">
-  <aside class="login-side">
-    <div>
-      <div class="brand-name"><img class="brand-logo" src="logo.svg" alt="">循证</div>
-      <div class="brand-sub">固废资源化评估平台</div>
-    </div>
-    <div class="slogan">
-      <p class="slogan-main">用证据支撑每一个资源化决策</p>
-      <p>让产业投资人投资循环经济更放心，让政府对循环经济的监督监管更及时。</p>
-    </div>
-    <p>证据柱记录一个项目的证据积累：检测单打底，公共资源数据支持初评、识别现状基准和关键风险，中试实测把证据补到充分，才能签发终评。</p>
-    <div class="core-wrap" aria-hidden="true">
-      <div class="core">
-        <div class="layer l-检测单" style="bottom:0;height:33.3%"></div>
-        <div class="layer l-公共资源数据" style="bottom:33.3%;height:33.3%"></div>
-        <div class="layer l-中试实测" style="bottom:66.7%;height:33.3%"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>角色工作台 · 循证</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body class="role-page">
+    <header class="role-top">
+      <a class="role-brand" href="index.html"
+        ><img src="logo.svg" alt="" />循证</a
+      ><a class="text-link" href="factory.html">中试基地三维</a>
+    </header>
+    <main class="role-content">
+      <p class="eyeline">富阳中试基地</p>
+      <h1>选择演示角色</h1>
+      <p class="subtle">
+        同一批富阳样品，分别从评估、审核和委托使用的角度查看。
+      </p>
+      <div class="role-grid">
+        <a href="index.html?view=assessor#projects"
+          ><h2>基地评估员</h2>
+          <p>调用公共资源数据，制定中试方案，回填示例结果并提交审核。</p>
+          <span>进入评估工作台</span></a
+        >
+        <a href="index.html?view=expert#projects"
+          ><h2>审核专家</h2>
+          <p>核查评估依据与碳核算结果，审核可签发的终评报告。</p>
+          <span>进入审核工作台</span></a
+        >
+        <a href="index.html?view=client#reports"
+          ><h2>委托方</h2>
+          <p>查看委托项目已签发的评估报告，并下载结果。</p>
+          <span>查看我的报告</span></a
+        >
+        <a href="api-docs/"
+          ><h2>接口用户</h2>
+          <p>查看按批次提供的碳减排指标、字段说明与接口示例。</p>
+          <span>查看接口说明</span></a
+        >
       </div>
-      <div class="core-ticks"><span style="bottom:33.3%">不足</span><span style="bottom:66.7%">部分</span><span class="on" style="bottom:100%">充分</span></div>
-      <ul class="core-legend">
-        <li class="on"><i class="sw-中试实测"></i>中试实测</li>
-        <li class="on"><i class="sw-公共资源数据"></i>公共资源数据</li>
-        <li class="on"><i class="sw-检测单"></i>检测单</li>
-      </ul>
-    </div>
-  </aside>
-  <main class="login-main">
-    <h1>选择角色进入</h1>
-    <p class="demo-note">演示版：选择角色即可进入，不需要账号密码。</p>
-
-    <h2 class="group-title">品类模块</h2>
-    <p class="meta">平台提供项目流程、证据体系、碳核算、公共资源数据底座和报告签发；各类固废以品类模块接入。</p>
-    <div id="cats" class="cats"></div>
-    <p id="cat-note" class="meta" aria-live="polite"></p>
-
-    <h2 class="group-title">角色</h2>
-    <ul class="roles">
-      <li>
-        <h2>基地评估员</h2>
-        <a class="btn" href="app.html?role=assessor#/workbench">以基地评估员进入</a>
-        <p>中试基地的评估人员。调用公共资源数据做初评，制定中试方案，录入中试结果，提交审核。</p>
-      </li>
-      <li>
-        <h2>审核专家</h2>
-        <a class="btn btn-line" href="app.html?role=reviewer#/workbench">以审核专家进入</a>
-        <p>只读查看全部评估过程。证据充分时签发终评报告。</p>
-      </li>
-      <li>
-        <h2>委托方</h2>
-        <a class="btn btn-line" href="app.html?role=client#/reports">以委托方进入</a>
-        <p>送检单位。查看并下载已签发的评估报告。</p>
-      </li>
-      <li>
-        <h2>接口用户</h2>
-        <a class="btn btn-line" href="app.html?role=api#/api">以接口用户进入</a>
-        <p>银行、投资方。查看开放接口说明，按批次调用标准化的碳减排指标。</p>
-      </li>
-    </ul>
-  </main>
-</div>
-<script src="common.js"></script>
-<script src="categories.js"></script>
-<script>
-loadCategories().then((cats) => mount("cats", categoryStrip(cats, document.getElementById("cat-note"))))
-  .catch((e) => { document.getElementById("cat-note").textContent = "品类清单暂时读不到：" + e.message; });
-</script>
-</body>
+    </main>
+  </body>
 </html>

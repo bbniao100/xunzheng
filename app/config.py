@@ -1,4 +1,5 @@
 """路径与运行模式。只用标准库。"""
+import json
 import os
 from pathlib import Path
 
@@ -44,7 +45,15 @@ LLM_MODE = os.environ.get("LLM_MODE", "replay")
 # 没有 .env 时用 general-llm：与公开发布的回放缓存（export_static.publish_llm_cache）对应，断网回放仍可用
 LLM_BASE_URL = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
 LLM_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-LLM_MODEL = os.environ.get("LLM_MODEL", "general-llm")
+def default_replay_model(cache_dir: Path) -> str:
+    models = {json.loads(path.read_text(encoding="utf-8"))["model"]
+              for path in (cache_dir / "extract_sheet").glob("*.json")}
+    return models.pop() if len(models) == 1 else "general-llm"
+
+
+LLM_MODEL = os.environ.get("LLM_MODEL") or (
+    default_replay_model(LLM_CACHE) if LLM_MODE == "replay" else "general-llm"
+)
 LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
 LLM_AUTH_STYLE = os.environ.get("ANTHROPIC_AUTH_STYLE", "x-api-key")   # x-api-key | bearer | both
 PORT = int(os.environ.get("PORT", "8765"))

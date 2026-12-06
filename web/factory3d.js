@@ -1,5 +1,5 @@
-// 中试基地三维场景（M11）。ES 模块，由 site.js 在进入"中试基地"页时动态加载；three.js 是本地 vendor 文件（MIT 许可）。
-// 这里只管渲染、镜头和工艺动画，不读任何业务数据；工位面板的数字由 site.js 从 API 取。
+// 中试基地三维场景（M11）。ES 模块，由 factory.js 动态加载；three.js 是本地 vendor 文件（MIT 许可）。
+// 这里只管渲染、镜头和工艺动画，不读任何业务数据；工位面板的数字由 factory.js 从 API 取。
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -13,9 +13,9 @@ const IDLE_MS = 20000;
 const ROOF_CUT = 0.12; // 选中工位的屋面透明度
 const TWEEN_S = 1.2;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
-const OVERVIEW = { pos: [16, 47, 58], target: [-1, 0, 3] };
+const OVERVIEW = { pos: [13, 38, 48], target: [0, 0, 1] };
 
-let S = null; // 单例：离开页面再回来时复用已加载的场景
+let S = null; // 单例
 
 export function webglAvailable() {
   try {
