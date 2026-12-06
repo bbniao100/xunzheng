@@ -6,6 +6,10 @@ cd "$(dirname "$0")/.."
 MSG="${1:-更新在线版}"
 
 echo "== 1/4 检查本地是否有未提交的改动"
+# tasks/ 下的任务说明不会发布，先自动提交，不拦截
+if [ -n "$(git status --porcelain -- tasks/)" ]; then
+  git add tasks/ && git commit -q -m "任务说明" && echo "已自动提交 tasks/ 下的任务说明"
+fi
 if [ -n "$(git status --porcelain)" ]; then
   git status --short
   echo "有未提交的改动。请先让开发窗口提交（或确认后自行 commit），再运行本脚本。"
