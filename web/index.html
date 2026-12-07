@@ -6,6 +6,20 @@
     <meta name="theme-color" content="#ffffff" />
     <script>
       if (location.hash === "#factory") location.replace("factory.html#factory");
+      // 入口：本标签页还没从登录页选过角色时，先去登录页（login.html）。
+      // 登录页的角色卡片带 ?view=…；选过之后同一标签页内刷新、跳转都不再拦截。
+      else
+        try {
+          if (new URLSearchParams(location.search).get("view"))
+            sessionStorage.setItem("xunzheng.entered", "1");
+          else if (
+            !sessionStorage.getItem("xunzheng.entered") &&
+            !sessionStorage.getItem("xunzheng.fuyang.session.v1")
+          )
+            location.replace("login.html");
+        } catch (e) {
+          /* 受限环境读不到 sessionStorage 时直接进工作台 */
+        }
     </script>
     <title>项目工作台 · 循证</title>
     <link rel="icon" href="workspace-icon.svg" />

@@ -97,6 +97,11 @@ class TestServer(unittest.TestCase):
         self.assertNotRegex(html, rb"studio\.(js|css)|fuyang\.glb")
         _, entry = self.get("/index.html")
         self.assertIn(b'location.replace("factory.html#factory")', entry)   # index.html#factory 仍跳到本页
+        # 首页入口：没选过角色先进登录页（团队工作台合并后曾直接进工作台，登录页成了孤页）
+        self.assertIn(b'location.replace("login.html")', entry)
+        _, login = self.get("/login.html")
+        for view in (b"assessor", b"expert", b"client"):
+            self.assertIn(b"index.html?view=" + view, login)
 
 
 class TestReplay(unittest.TestCase):
